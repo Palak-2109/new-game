@@ -31,12 +31,20 @@
     }
   </script>
 
-  <!-- React & ReactDOM UMD (sets window.React and window.ReactDOM synchronously) -->
+  <<!-- React & ReactDOM UMD (sets window.React and window.ReactDOM synchronously) -->
   <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 
   <!-- Babel Standalone -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script>
+    // Force Babel to use classic React.createElement instead of ESM "react/jsx-runtime" imports
+    Babel.registerPreset('classic-react', {
+      presets: [
+        [Babel.availablePresets['react'], { runtime: 'classic' }]
+      ]
+    });
+  </script>
 
   <!-- Canvas Confetti -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -55,7 +63,7 @@
   <script src="./js/audio.js"></script>
 
   <!-- Integrated CineGuess Application Script -->
-  <script type="text/babel" data-presets="react">
+  <script type="text/babel" data-presets="classic-react">
     // --- 1. NAVBAR COMPONENT ---
     function Navbar({ activeGame, onNavigate, onOpenStats, stats, roomCode }) {
       const [isMuted, setIsMuted] = React.useState(window.soundEngine ? window.soundEngine.muted : false);
@@ -484,11 +492,11 @@
 
     // --- 5. CINEHINT GAME COMPONENT ---
     function CineHintGame({ movies, session, onStatsUpdated, onBack, initialRoomCode, onRoomCodeChange }) {
-      const [playMode, setPlayMode] = React.useState(initialRoomCode ? 'online' : 'couch'); // 'couch' | 'online'
-      const [onlineTab, setOnlineTab] = React.useState(initialRoomCode ? 'join' : 'create'); // 'create' | 'join'
+      const [playMode, setPlayMode] = React.useState(initialRoomCode ? 'online' : 'couch');
+      const [onlineTab, setOnlineTab] = React.useState(initialRoomCode ? 'join' : 'create');
       const [selectedCategory, setSelectedCategory] = React.useState("ALL");
       const [timerDuration, setTimerDuration] = React.useState(30);
-      const [gameState, setGameState] = React.useState('setup'); // setup | lobby | playing | flipped
+      const [gameState, setGameState] = React.useState('setup');
       const [currentMovieIndex, setCurrentMovieIndex] = React.useState(0);
       const [timeLeft, setTimeLeft] = React.useState(30);
       const [userGuess, setUserGuess] = React.useState('');
@@ -496,7 +504,6 @@
       const [gameResult, setGameResult] = React.useState(null);
       const [scoreEarned, setScoreEarned] = React.useState(0);
 
-      // Online Multiplayer State
       const [playerName, setPlayerName] = React.useState(localStorage.getItem('cineguess_player_name') || '');
       const [playerId] = React.useState(() => {
         let pid = localStorage.getItem('cineguess_player_id');
@@ -529,7 +536,6 @@
         }
       }, [initialRoomCode]);
 
-      // Poll Online Room State (Lobby, Playing, Revealed)
       React.useEffect(() => {
         let timer = null;
         if (playMode === 'online' && roomCode) {
@@ -572,7 +578,6 @@
         return () => clearInterval(timer);
       }, [playMode, roomCode]);
 
-      // Local Couch Countdown Timer
       React.useEffect(() => {
         let interval = null;
         if (playMode === 'couch' && gameState === 'playing') {
@@ -598,7 +603,6 @@
         localStorage.setItem('cineguess_player_name', name);
       };
 
-      // Create Room -> enters waiting lobby
       const handleCreateOnlineRoom = async (e) => {
         if (e && e.preventDefault) e.preventDefault();
         if (!playerName.trim()) {
@@ -634,7 +638,6 @@
         }
       };
 
-      // Join Room -> enters waiting lobby
       const handleJoinOnlineRoom = async (e) => {
         if (e && e.preventDefault) e.preventDefault();
         const code = (joinCodeInput || '').trim().toUpperCase();
@@ -673,7 +676,6 @@
         }
       };
 
-      // Host Starts Game from Lobby
       const handleStartOnlineGame = async () => {
         if (!roomCode) return;
         try {
@@ -1089,7 +1091,7 @@
             </div>
           )}
 
-          {/* WAITING LOBBY: COPY CODE/LINK + JOINED PLAYER NAMES + HOST-ONLY START */}
+          {/* WAITING LOBBY */}
           {playMode === 'online' && gameState === 'lobby' && (
             <div className="rounded-3xl glass-panel-gold p-6 sm:p-10 border border-purple-500/30 max-w-xl mx-auto space-y-6">
               <div className="flex flex-wrap items-center justify-center gap-3">
@@ -1221,7 +1223,6 @@
                   )}
                 </div>
 
-                {/* ONLINE ROOM STANDINGS */}
                 <div className="p-6 rounded-3xl bg-slate-950/90 border border-slate-800">
                   <h3 className="text-sm font-bold text-purple-300 uppercase tracking-wider mb-4">
                     🏆 Room Standings
@@ -1246,7 +1247,6 @@
           {playMode === 'couch' && (gameState === 'playing' || gameState === 'flipped') && (
             <div className="perspective-1000 w-full mb-6">
               <div className={`relative w-full rounded-3xl transform-style-3d ${gameState === 'flipped' ? 'rotate-y-180' : ''}`}>
-                {/* FRONT OF CARD */}
                 <div className="w-full rounded-3xl card-face-gold p-6 sm:p-8 text-slate-100 backface-hidden shadow-2xl">
                   <div className="flex items-center justify-between mb-6">
                     <span className="px-3 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 text-xs font-bold">
@@ -1314,7 +1314,6 @@
                   <AdBanner type="reward" onAdWatched={handleAddRewardTime} />
                 </div>
 
-                {/* BACK OF CARD */}
                 <div className="absolute inset-0 w-full rounded-3xl card-face-gold p-6 sm:p-8 text-slate-100 rotate-y-180 backface-hidden shadow-2xl overflow-y-auto">
                   <div className="text-center mb-6">
                     {gameResult === 'timeout' && (
@@ -1364,10 +1363,10 @@
 
     // --- 6. VOWELVANISH GAME COMPONENT ---
     function VowelVanishGame({ movies, session, onStatsUpdated, onBack, initialRoomCode, onRoomCodeChange }) {
-      const [playMode, setPlayMode] = React.useState(initialRoomCode ? 'online' : 'couch'); // 'couch' | 'online'
-      const [onlineTab, setOnlineTab] = React.useState(initialRoomCode ? 'join' : 'create'); // 'create' | 'join'
+      const [playMode, setPlayMode] = React.useState(initialRoomCode ? 'online' : 'couch');
+      const [onlineTab, setOnlineTab] = React.useState(initialRoomCode ? 'join' : 'create');
       const [timerDuration, setTimerDuration] = React.useState(20);
-      const [gameState, setGameState] = React.useState('setup'); // setup | lobby | playing | finished
+      const [gameState, setGameState] = React.useState('setup');
       const [currentMovieIndex, setCurrentMovieIndex] = React.useState(0);
       const [timeLeft, setTimeLeft] = React.useState(20);
       const [userGuess, setUserGuess] = React.useState('');
@@ -1401,7 +1400,6 @@
         }
       }, [initialRoomCode]);
 
-      // Local Couch Timer
       React.useEffect(() => {
         let interval = null;
         if (playMode === 'couch' && gameState === 'playing') {
@@ -1422,7 +1420,6 @@
         return () => clearInterval(interval);
       }, [gameState, playMode]);
 
-      // Online Room Polling
       React.useEffect(() => {
         let pollInterval = null;
         if (playMode === 'online' && roomCode) {
@@ -1724,7 +1721,6 @@
                 </p>
               </div>
 
-              {/* Mode Selector: Couch Mode vs Play Online */}
               <div className="bg-slate-950/80 p-4 rounded-2xl border border-slate-800">
                 <label className="block text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">
                   Select Mode
@@ -1758,7 +1754,6 @@
                 </div>
               </div>
 
-              {/* Couch Mode Setup */}
               {playMode === 'couch' && (
                 <div className="space-y-6">
                   <div>
@@ -1793,7 +1788,6 @@
                 </div>
               )}
 
-              {/* PLAY ONLINE: TWO TABS -> CREATE ROOM & JOIN ROOM */}
               {playMode === 'online' && (
                 <div className="bg-slate-950/80 p-5 rounded-2xl border border-slate-800 space-y-5">
                   <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-900 border border-slate-800">
@@ -1908,7 +1902,7 @@
             </div>
           )}
 
-          {/* WAITING LOBBY: COPY CODE/LINK + JOINED PLAYER NAMES + HOST-ONLY START */}
+          {/* WAITING LOBBY */}
           {playMode === 'online' && gameState === 'lobby' && (
             <div className="rounded-3xl glass-panel p-6 sm:p-10 border border-cyan-500/30 max-w-xl mx-auto space-y-6">
               <div className="flex flex-wrap items-center justify-center gap-3">
