@@ -74,6 +74,32 @@ const MOVIES_DATABASE = [
   }
 ];
 
+function moviesForCategory(category?: string) {
+  if (!category || category === "ALL") return MOVIES_DATABASE;
+  const needle = category.toLowerCase();
+  return MOVIES_DATABASE.filter((m) => m.category.toLowerCase().includes(needle));
+}
+
+function clampRounds(value: unknown, fallback = 5) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(1, Math.min(20, Math.round(n)));
+}
+
+function clampTimer(value: unknown, fallback = 30) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(5, Math.min(120, Math.round(n)));
+}
+
+function pickMovieId(category: string | undefined, used: string[]) {
+  const pool = moviesForCategory(category);
+  if (pool.length === 0) return null;
+  const fresh = pool.filter((m) => !used.includes(m.id));
+  const list = fresh.length > 0 ? fresh : pool;
+  return list[Math.floor(Math.random() * list.length)].id;
+}
+
 function createGameApp(getStorageSql?: () => any) {
   const app = new Hono();
 
@@ -85,6 +111,56 @@ function createGameApp(getStorageSql?: () => any) {
     logs: [] as any[],
     rooms: new Map<string, any>(),
     roomPlayers: new Map<string, any[]>()
+  };
+
+  const loadRoom = (code: string): any | null => {
+    let room: any = null;
+    if (getStorageSql) {
+      try {
+        const rows = getStorageSql().exec(`SELECT * FROM rooms WHERE code = ?`, code).toArray();
+        if (rows.length > 0) room = rows[0];
+      } catch (_) {}
+    }
+    if (!room && memoryStore.rooms.has(code)) {
+      room = memoryStore.rooms.get(code);
+    }
+    if (!room) return null;
+    if (!Array.isArray(room.movie_ids)) {
+      try {
+        const parsed = JSON.parse(room.movie_ids_json || "[]");
+        room.movie_ids = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        room.movie_ids = [];
+      }
+    }
+    room.total_rounds = clampRounds(room.total_rounds, 5);
+    room.round_number = Math.max(0, Number(room.round_number || 0));
+    room.timer_duration = clampTimer(room.timer_duration, 30);
+    room.current_movie_index = Math.max(0, Number(room.current_movie_index || 0));
+    room.category = room.category || "ALL";
+    return room;
+  };
+
+  const saveRoom = (code: string, room: any) => {
+    memoryStore.rooms.set(code, room);
+    if (!getStorageSql) return;
+    try {
+      getStorageSql().exec(
+        `UPDATE rooms SET category = ?, timer_duration = ?, current_movie_index = ?, movie_ids_json = ?, status = ?, round_started_at = ?, winner_name = ?, total_rounds = ?, round_number = ? WHERE code = ?`,
+        room.category || "ALL",
+        room.timer_duration || 30,
+        room.current_movie_index || 0,
+        JSON.stringify(room.movie_ids || []),
+        room.status || "lobby",
+        room.round_started_at ?? null,
+        room.winner_name ?? null,
+        room.total_rounds || 5,
+        room.round_number || 0,
+        code
+      );
+    } catch (err) {
+      console.warn("saveRoom SQL:", err);
+    }
   };
 
   // Health check
@@ -207,31 +283,26 @@ function createGameApp(getStorageSql?: () => any) {
     return c.json({ ok: true, message: "Game stats recorded successfully" });
   });
 
-  // Create Multiplayer Room (starts in 'lobby' until host starts)
+  // Create Multiplayer Room (starts in 'lobby'; category and timer are chosen per round)
   app.post("/api/room/create", async (c) => {
     const body = await c.req.json().catch(() => ({})) as {
       hostName: string;
       playerId: string;
       gameId: string;
-      category?: string;
-      timerDuration?: number;
+      totalRounds?: number;
     };
 
     const code = Math.random().toString(36).substring(2, 7).toUpperCase();
     const now = Date.now();
-    let movies = MOVIES_DATABASE;
-    if (body.category && body.category !== "ALL") {
-      movies = movies.filter((m) => m.category.toLowerCase().includes(body.category!.toLowerCase()));
-    }
-    const movieIds = movies.map((m) => m.id);
+    const totalRounds = clampRounds(body.totalRounds, 5);
 
     if (getStorageSql) {
       try {
         const sql = getStorageSql();
         sql.exec(
-          `INSERT INTO rooms (code, host_id, host_name, game_id, category, timer_duration, current_movie_index, movie_ids_json, status, round_started_at, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, 0, ?, 'lobby', NULL, ?)`,
-          code, body.playerId, body.hostName || "Host", body.gameId || "cinehint", body.category || "ALL", body.timerDuration || 30, JSON.stringify(movieIds), now
+          `INSERT INTO rooms (code, host_id, host_name, game_id, category, timer_duration, current_movie_index, movie_ids_json, status, round_started_at, created_at, total_rounds, round_number)
+           VALUES (?, ?, ?, ?, 'ALL', 30, 0, '[]', 'lobby', NULL, ?, ?, 0)`,
+          code, body.playerId, body.hostName || "Host", body.gameId || "cinehint", now, totalRounds
         );
 
         sql.exec(
@@ -250,13 +321,15 @@ function createGameApp(getStorageSql?: () => any) {
       host_id: body.playerId,
       host_name: body.hostName || "Host",
       game_id: body.gameId || "cinehint",
-      category: body.category || "ALL",
-      timer_duration: body.timerDuration || 30,
+      category: "ALL",
+      timer_duration: 30,
       current_movie_index: 0,
-      movie_ids: movieIds,
+      movie_ids: [],
       status: "lobby",
       round_started_at: null,
       winner_name: null,
+      total_rounds: totalRounds,
+      round_number: 0,
       created_at: now
     });
 
@@ -320,48 +393,115 @@ function createGameApp(getStorageSql?: () => any) {
     return c.json({ ok: true, roomCode: code });
   });
 
-  // Start Game from Lobby (Host action)
+  // Host sets how many rounds the match will run (lobby only)
+  app.post("/api/room/settings", async (c) => {
+    const body = await c.req.json().catch(() => ({})) as {
+      roomCode: string;
+      playerId: string;
+      totalRounds?: number;
+    };
+
+    const code = (body.roomCode || "").toUpperCase().trim();
+    const room = loadRoom(code);
+    if (!room) return c.json({ ok: false, error: "Room not found" }, 404);
+    if (body.playerId && room.host_id && body.playerId !== room.host_id) {
+      return c.json({ ok: false, error: "Only the host can change match settings." }, 403);
+    }
+    if (room.status !== "lobby") {
+      return c.json({ ok: false, error: "Round count can only be changed before the match starts." }, 400);
+    }
+
+    room.total_rounds = clampRounds(body.totalRounds, room.total_rounds || 5);
+    saveRoom(code, room);
+    return c.json({ ok: true, totalRounds: room.total_rounds });
+  });
+
+  // Start the next round from the lobby or after a reveal (host chooses category + timer)
   app.post("/api/room/start", async (c) => {
+    const body = await c.req.json().catch(() => ({})) as {
+      roomCode: string;
+      playerId: string;
+      category?: string;
+      timerDuration?: number;
+      totalRounds?: number;
+    };
+
+    const code = (body.roomCode || "").toUpperCase().trim();
+    const room = loadRoom(code);
+    if (!room) return c.json({ ok: false, error: "Room not found" }, 404);
+    if (body.playerId && room.host_id && body.playerId !== room.host_id) {
+      return c.json({ ok: false, error: "Only the host can start the round." }, 403);
+    }
+    if (room.status === "playing") {
+      return c.json({ ok: false, error: "A round is already in progress." }, 400);
+    }
+    if (room.status === "revealed" && room.round_number >= room.total_rounds) {
+      return c.json({ ok: false, error: "This match is finished. Start a rematch to play again." }, 400);
+    }
+
+    if (room.status === "lobby" && body.totalRounds != null) {
+      room.total_rounds = clampRounds(body.totalRounds, room.total_rounds || 5);
+    }
+
+    const category = body.category || room.category || "ALL";
+    const movieId = pickMovieId(category, room.movie_ids || []);
+    if (!movieId) {
+      return c.json({ ok: false, error: "No movies found for that category." }, 400);
+    }
+
+    const used: string[] = room.movie_ids || [];
+    used.push(movieId);
+    room.movie_ids = used;
+    room.current_movie_index = used.length - 1;
+    room.category = category;
+    room.timer_duration = clampTimer(body.timerDuration, room.timer_duration || 30);
+    room.round_number = (room.round_number || 0) + 1;
+    room.status = "playing";
+    room.round_started_at = Date.now();
+    room.winner_name = null;
+    saveRoom(code, room);
+
+    return c.json({
+      ok: true,
+      status: "playing",
+      roundNumber: room.round_number,
+      totalRounds: room.total_rounds,
+      category: room.category,
+      timerDuration: room.timer_duration
+    });
+  });
+
+  // Clear scores and return the same room to the lobby
+  app.post("/api/room/rematch", async (c) => {
     const body = await c.req.json().catch(() => ({})) as {
       roomCode: string;
       playerId: string;
     };
 
     const code = (body.roomCode || "").toUpperCase().trim();
-    let room: any = null;
-
-    if (getStorageSql) {
-      try {
-        const sql = getStorageSql();
-        const rows = sql.exec(`SELECT * FROM rooms WHERE code = ?`, code).toArray();
-        if (rows.length > 0) room = rows[0];
-      } catch (_) {}
-    }
-
-    if (!room && memoryStore.rooms.has(code)) {
-      room = memoryStore.rooms.get(code);
-    }
-
+    const room = loadRoom(code);
     if (!room) return c.json({ ok: false, error: "Room not found" }, 404);
     if (body.playerId && room.host_id && body.playerId !== room.host_id) {
-      return c.json({ ok: false, error: "Only the host can start the game." }, 403);
+      return c.json({ ok: false, error: "Only the host can start a rematch." }, 403);
     }
 
-    const now = Date.now();
-    room.status = "playing";
-    room.round_started_at = now;
+    room.status = "lobby";
+    room.round_number = 0;
+    room.current_movie_index = 0;
+    room.movie_ids = [];
     room.winner_name = null;
+    room.round_started_at = null;
+    saveRoom(code, room);
 
     if (getStorageSql) {
       try {
-        getStorageSql().exec(
-          `UPDATE rooms SET status = 'playing', round_started_at = ?, winner_name = NULL WHERE code = ?`,
-          now, code
-        );
+        getStorageSql().exec(`UPDATE room_players SET score = 0 WHERE room_code = ?`, code);
       } catch (_) {}
     }
+    const players = memoryStore.roomPlayers.get(code) || [];
+    players.forEach((p) => { p.score = 0; });
 
-    return c.json({ ok: true, status: "playing" });
+    return c.json({ ok: true, status: "lobby" });
   });
 
   // Get Room Live State
@@ -393,26 +533,34 @@ function createGameApp(getStorageSql?: () => any) {
       players = (memoryStore.roomPlayers.get(code) || []).sort((a, b) => b.score - a.score);
     }
 
-    const movieIds = room.movie_ids || [];
-    const currentMovieId = movieIds[room.current_movie_index % movieIds.length];
-    const movie = MOVIES_DATABASE.find((m) => m.id === currentMovieId) || MOVIES_DATABASE[0];
+    if (!Array.isArray(room.movie_ids)) room.movie_ids = [];
+    room.total_rounds = clampRounds(room.total_rounds, 5);
+    room.round_number = Math.max(0, Number(room.round_number || 0));
+    room.timer_duration = clampTimer(room.timer_duration, 30);
+    room.current_movie_index = Math.max(0, Number(room.current_movie_index || 0));
 
-    const elapsed =
-      room.status === "playing" && room.round_started_at
-        ? Math.floor((Date.now() - room.round_started_at) / 1000)
-        : 0;
-    const timeLeft = Math.max(0, room.timer_duration - elapsed);
+    const movieIds: string[] = room.movie_ids;
+    const currentMovieId = movieIds.length > 0
+      ? movieIds[Math.min(room.current_movie_index, movieIds.length - 1)]
+      : null;
+    const movie = currentMovieId
+      ? MOVIES_DATABASE.find((m) => m.id === currentMovieId) || null
+      : null;
+
+    let timeLeft = 0;
+    if (room.status === "playing" && room.round_started_at) {
+      const elapsed = Math.floor((Date.now() - room.round_started_at) / 1000);
+      timeLeft = Math.max(0, room.timer_duration - elapsed);
+    }
 
     let status = room.status;
-    if (status === "playing" && timeLeft === 0) {
+    if (status === "playing" && timeLeft === 0 && movie) {
       status = "revealed";
       room.status = "revealed";
-      if (getStorageSql) {
-        try {
-          getStorageSql().exec(`UPDATE rooms SET status = 'revealed' WHERE code = ?`, code);
-        } catch (_) {}
-      }
+      saveRoom(code, room);
     }
+
+    const matchComplete = status === "revealed" && room.round_number >= room.total_rounds;
 
     return c.json({
       ok: true,
@@ -425,11 +573,14 @@ function createGameApp(getStorageSql?: () => any) {
         timerDuration: room.timer_duration,
         currentMovieIndex: room.current_movie_index,
         totalMovies: movieIds.length,
+        totalRounds: room.total_rounds,
+        roundNumber: room.round_number,
+        matchComplete,
         status,
         timeLeft,
         winnerName: room.winner_name || null,
       },
-      movie: {
+      movie: movie ? {
         id: movie.id,
         category: movie.category,
         director: movie.director,
@@ -440,7 +591,7 @@ function createGameApp(getStorageSql?: () => any) {
         vowelsRemovedDisplay: movie.vowelsRemovedDisplay,
         trivia: movie.trivia,
         title: status === "revealed" ? movie.title : undefined,
-      },
+      } : null,
       players
     });
   });
@@ -455,26 +606,17 @@ function createGameApp(getStorageSql?: () => any) {
     };
 
     const code = (body.roomCode || "").toUpperCase().trim();
-    let room: any = null;
-
-    if (getStorageSql) {
-      try {
-        const sql = getStorageSql();
-        const roomRows = sql.exec(`SELECT * FROM rooms WHERE code = ?`, code).toArray();
-        if (roomRows.length > 0) room = roomRows[0];
-      } catch (_) {}
-    }
-
-    if (!room && memoryStore.rooms.has(code)) {
-      room = memoryStore.rooms.get(code);
-    }
+    const room = loadRoom(code);
 
     if (!room) return c.json({ ok: false, error: "Room not found" }, 404);
     if (room.status !== "playing") return c.json({ ok: true, correct: false, message: "Round is not active" });
 
-    const movieIds = room.movie_ids || JSON.parse(room.movie_ids_json || "[]");
-    const currentMovieId = movieIds[room.current_movie_index % movieIds.length];
-    const movie = MOVIES_DATABASE.find((m) => m.id === currentMovieId) || MOVIES_DATABASE[0];
+    const movieIds: string[] = room.movie_ids || [];
+    const currentMovieId = movieIds.length > 0
+      ? movieIds[Math.min(room.current_movie_index, movieIds.length - 1)]
+      : null;
+    const movie = currentMovieId ? MOVIES_DATABASE.find((m) => m.id === currentMovieId) : null;
+    if (!movie) return c.json({ ok: false, error: "No active movie in this round." }, 400);
 
     const userGuess = (body.guess || "").trim().toLowerCase();
     const actualTitle = movie.title.toLowerCase();
@@ -489,12 +631,11 @@ function createGameApp(getStorageSql?: () => any) {
 
       room.status = "revealed";
       room.winner_name = body.playerName || "Player";
+      saveRoom(code, room);
 
       if (getStorageSql) {
         try {
-          const sql = getStorageSql();
-          sql.exec(`UPDATE room_players SET score = score + ? WHERE room_code = ? AND player_id = ?`, points, code, body.playerId);
-          sql.exec(`UPDATE rooms SET status = 'revealed', winner_name = ? WHERE code = ?`, body.playerName || "Player", code);
+          getStorageSql().exec(`UPDATE room_players SET score = score + ? WHERE room_code = ? AND player_id = ?`, points, code, body.playerId);
         } catch (_) {}
       }
 
@@ -508,46 +649,13 @@ function createGameApp(getStorageSql?: () => any) {
     return c.json({ ok: true, correct: false, message: "Incorrect guess, try again!" });
   });
 
-  // Advance Next Movie in Room
+  // Next round is started from /api/room/start so the host can pick settings again
   app.post("/api/room/next", async (c) => {
-    const body = await c.req.json().catch(() => ({})) as { roomCode: string; playerId: string };
-    const code = (body.roomCode || "").toUpperCase().trim();
-
-    let room: any = null;
-    if (getStorageSql) {
-      try {
-        const sql = getStorageSql();
-        const roomRows = sql.exec(`SELECT * FROM rooms WHERE code = ?`, code).toArray();
-        if (roomRows.length > 0) room = roomRows[0];
-      } catch (_) {}
-    }
-
-    if (!room && memoryStore.rooms.has(code)) {
-      room = memoryStore.rooms.get(code);
-    }
-
-    if (!room) return c.json({ ok: false, error: "Room not found" }, 404);
-
-    const movieIds = room.movie_ids || JSON.parse(room.movie_ids_json || "[]");
-    const nextIndex = (room.current_movie_index + 1) % movieIds.length;
-    const now = Date.now();
-
-    room.current_movie_index = nextIndex;
-    room.status = "playing";
-    room.winner_name = null;
-    room.round_started_at = now;
-
-    if (getStorageSql) {
-      try {
-        const sql = getStorageSql();
-        sql.exec(
-          `UPDATE rooms SET current_movie_index = ?, status = 'playing', winner_name = NULL, round_started_at = ? WHERE code = ?`,
-          nextIndex, now, code
-        );
-      } catch (_) {}
-    }
-
-    return c.json({ ok: true, nextIndex });
+    return c.json({
+      ok: false,
+      needsSetup: true,
+      error: "Choose a category and timer, then start the next round."
+    }, 400);
   });
 
   // Leaderboard API
@@ -618,7 +726,9 @@ export class App extends DurableObject {
           status TEXT DEFAULT 'lobby',
           round_started_at INTEGER,
           winner_name TEXT,
-          created_at INTEGER
+          created_at INTEGER,
+          total_rounds INTEGER DEFAULT 5,
+          round_number INTEGER DEFAULT 0
         );
 
         CREATE TABLE IF NOT EXISTS room_players (
@@ -630,6 +740,14 @@ export class App extends DurableObject {
           joined_at INTEGER
         );
       `);
+      for (const statement of [
+        `ALTER TABLE rooms ADD COLUMN total_rounds INTEGER DEFAULT 5`,
+        `ALTER TABLE rooms ADD COLUMN round_number INTEGER DEFAULT 0`
+      ]) {
+        try {
+          this.ctx.storage.sql.exec(statement);
+        } catch (_) {}
+      }
       this.initialized = true;
     } catch (err) {
       console.warn("DO initDatabase error:", err);

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <base href="./" />
-  <title>CineGuess - Aesthetic Movie Party Games</title>
+  <title>CineGuess — House Party Games</title>
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,7 +53,7 @@
   <div id="root">
     <div class="min-h-screen flex items-center justify-center">
       <div class="flex items-center gap-3 text-amber-400 font-bold text-lg animate-pulse">
-        <span>🎬 Loading CineGuess Engine...</span>
+        <span>🎉 The party is warming up...</span>
       </div>
     </div>
   </div>
@@ -85,7 +85,7 @@
             >
               <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 via-amber-400 to-yellow-200 p-[2px] shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform duration-300">
                 <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-                  <span className="text-xl font-black text-amber-400 group-hover:rotate-12 transition-transform">🎬</span>
+                  <span className="text-xl font-black text-amber-400 group-hover:rotate-12 transition-transform">🎉</span>
                 </div>
               </div>
               <div>
@@ -103,7 +103,7 @@
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-400">Movie Party & Multiplayer Games</p>
+                <p className="text-xs text-slate-400">House party games. Hit play.</p>
               </div>
             </div>
 
@@ -114,7 +114,7 @@
                   onClick={() => onNavigate('home')}
                   className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 transition"
                 >
-                  <span>← All Games</span>
+                  <span>← Game shelf</span>
                 </button>
               )}
 
@@ -122,7 +122,7 @@
               <div
                 onClick={onOpenStats}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-amber-500/40 cursor-pointer transition text-xs sm:text-sm"
-                title="View Stats & Leaderboard"
+                title="Your party score"
               >
                 <div className="flex items-center gap-1.5 text-amber-400 font-bold">
                   <span>⭐</span>
@@ -150,7 +150,7 @@
                 className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-amber-500/20 hover:brightness-110 active:scale-95 transition flex items-center gap-1.5"
               >
                 <span>🏆</span>
-                <span className="hidden sm:inline">Stats</span>
+                <span className="hidden sm:inline">Score</span>
               </button>
             </div>
           </div>
@@ -189,9 +189,9 @@
                   <span className="px-2 py-0.5 text-[10px] uppercase font-bold tracking-wider bg-purple-500/20 text-purple-300 rounded">
                     Sponsor Ad Slot
                   </span>
-                  <span className="text-xs text-purple-200/80">Need extra time or hint?</span>
+                  <span className="text-xs text-purple-200/80">Clock about to eat you alive?</span>
                 </div>
-                <p className="text-xs text-slate-300 mt-1">Watch a 3s preview ad to add +10s to your active timer!</p>
+                <p className="text-xs text-slate-300 mt-1">One tiny sponsor break. Ten extra seconds. The room can breathe again.</p>
               </div>
 
               {adState === 'idle' && (
@@ -200,21 +200,21 @@
                   className="w-full sm:w-auto px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-purple-600/20"
                 >
                   <span>📺</span>
-                  <span>Watch Short Ad (+10s)</span>
+                  <span>Steal +10 seconds</span>
                 </button>
               )}
 
               {adState === 'watching' && (
                 <div className="flex items-center gap-2 text-purple-300 font-semibold text-xs py-1">
                   <span className="animate-spin">⏳</span>
-                  <span>Sponsor ad playing... ({timer}s)</span>
+                  <span>Hold the room... ({timer}s)</span>
                 </div>
               )}
 
               {adState === 'rewarded' && (
                 <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs py-1">
                   <span>✅</span>
-                  <span>+10 Seconds Added!</span>
+                  <span>Boom. Ten more seconds. Go.</span>
                 </div>
               )}
             </div>
@@ -227,13 +227,13 @@
           <div className="w-full py-2.5 px-4 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
             <div className="flex items-center gap-2">
               <span className="px-1.5 py-0.5 text-[9px] font-bold bg-slate-800 text-slate-400 rounded">AD</span>
-              <span>⚡ <strong>CinePass Monthly:</strong> Unlock 50+ new daily movie trivia packs & zero ad wait time.</span>
+              <span>⚡ <strong>Party Pass:</strong> Fresh rounds every day, and zero waiting around on ads.</span>
             </div>
             <button
-              onClick={() => alert("Ad click simulation - CinePass details page.")}
+              onClick={() => alert("Party Pass is warming up. Fresh rounds, no ad waits. Coming to your next game night.")}
               className="text-[11px] font-bold text-amber-400 hover:underline hidden sm:block"
             >
-              Learn More →
+              I'm in →
             </button>
           </div>
         </div>
@@ -278,38 +278,38 @@
               </div>
               <div>
                 <h2 className="text-2xl font-bold font-serif-cinzel text-amber-300">
-                  Player Statistics & Records
+                  Who's running the night
                 </h2>
-                <p className="text-xs text-slate-400">Track your movie guessing score, streaks & global standings</p>
+                <p className="text-xs text-slate-400">Points, streaks, and the names the room will not stop talking about.</p>
               </div>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
               <div className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 text-center">
-                <div className="text-xs text-slate-400 uppercase font-semibold">Total Points</div>
+                <div className="text-xs text-slate-400 uppercase font-semibold">Points bagged</div>
                 <div className="text-2xl font-black text-amber-400 mt-1">{stats?.total_score || 0}</div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 text-center">
-                <div className="text-xs text-slate-400 uppercase font-semibold">Games Played</div>
+                <div className="text-xs text-slate-400 uppercase font-semibold">Rounds survived</div>
                 <div className="text-2xl font-black text-slate-200 mt-1">{stats?.games_played || 0}</div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 text-center">
-                <div className="text-xs text-slate-400 uppercase font-semibold">Current Streak</div>
+                <div className="text-xs text-slate-400 uppercase font-semibold">Hot streak</div>
                 <div className="text-2xl font-black text-orange-400 mt-1">🔥 {stats?.current_streak || 0}</div>
               </div>
               <div className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 text-center">
-                <div className="text-xs text-slate-400 uppercase font-semibold">Best Streak</div>
+                <div className="text-xs text-slate-400 uppercase font-semibold">Best run</div>
                 <div className="text-2xl font-black text-yellow-400 mt-1">⚡ {stats?.best_streak || 0}</div>
               </div>
             </div>
 
             <div className="space-y-4">
               <h3 className="text-sm font-bold text-amber-300 uppercase tracking-wider">
-                🏆 Global Leaderboard (Top Players)
+                🏆 The board tonight
               </h3>
 
               {loading ? (
-                <div className="p-6 text-center text-xs text-slate-400">Loading leaderboard rankings...</div>
+                <div className="p-6 text-center text-xs text-slate-400">Pulling the scoreboard...</div>
               ) : (
                 <div className="space-y-2">
                   {leaderboard.topSessions && leaderboard.topSessions.length > 0 ? (
@@ -327,7 +327,7 @@
                             #{idx + 1}
                           </span>
                           <span className="font-mono-code text-[11px]">
-                            {sess.session_id === stats?.session_id ? 'YOU (Active Session)' : sess.session_id.substring(0, 16) + '...'}
+                            {sess.session_id === stats?.session_id ? "YOU. That's the one." : sess.session_id.substring(0, 16) + '...'}
                           </span>
                         </div>
                         <div className="flex items-center gap-4">
@@ -338,7 +338,7 @@
                     ))
                   ) : (
                     <div className="p-4 rounded-xl bg-slate-900/50 border border-slate-800 text-center text-xs text-slate-400">
-                      You are the first player in this session! Play games to build the leaderboard.
+                      The board is wide open. Play one round and put your name on it.
                     </div>
                   )}
                 </div>
@@ -350,7 +350,7 @@
                 onClick={onClose}
                 className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md shadow-amber-500/20"
               >
-                Back to Game Hub
+                Back to the party
               </button>
             </div>
           </div>
@@ -367,21 +367,21 @@
             <div className="absolute -right-12 -bottom-12 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
             <div className="relative z-10 max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase tracking-wider mb-4">
-                <span>✨ CineGuess Party & Online Multiplayer</span>
+                <span>✨ House party games. Zero setup drama.</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-black font-serif-cinzel text-white leading-tight mb-4">
-                Test Your Cinema Knowledge
+                The party is on this screen.
               </h2>
               <p className="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
-                Gather your friends around one screen in <strong>Couch Party Mode</strong>, or pick a game and choose <strong>Play Online</strong> to create or join a room with your friends!
+                Pile onto one couch, or fire a room code into the group chat and play from every living room at once. Pick a game, set the rounds, and let the shouting start.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-400">
                 <span className="flex items-center gap-1.5 bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-800 text-amber-300">
-                  🛋️ Couch Party Mode
+                  🎮 Pass one screen
                 </span>
                 <span className="flex items-center gap-1.5 bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-800 text-purple-300">
-                  🌐 Play Online Rooms & Lobbies
+                  🌐 Open a party room
                 </span>
               </div>
             </div>
@@ -396,7 +396,7 @@
                     🎬
                   </div>
                   <span className="px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-bold">
-                    Game 1 • Time Reveal
+                    Shout it first
                   </span>
                 </div>
 
@@ -404,24 +404,24 @@
                   CineHint
                 </h3>
                 <p className="text-xs font-semibold text-amber-400/90 mb-4 uppercase tracking-wider">
-                  Movie Hint Time Challenge
+                  Clues drop. The clock attacks.
                 </p>
                 <p className="text-slate-300 text-sm leading-relaxed mb-6">
-                  A movie clue is displayed on screen while a customizable timer ticks down. Guess the movie title before time expires or watch the card flip to reveal director, quotes & trivia!
+                  A hint hits the screen and the room loses it. Beat the timer, flip the card, and walk away with the bragging rights.
                 </p>
 
                 <div className="space-y-2 mb-8 text-xs text-slate-400">
                   <div className="flex items-center gap-2">
                     <span className="text-amber-400">✓</span>
-                    <span>Supports Couch Party & Play Online</span>
+                    <span>Couch chaos, or a live room with friends</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-amber-400">✓</span>
-                    <span>Configurable timer duration & Category filters</span>
+                    <span>You pick the category, the clock, and the rounds</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-amber-400">✓</span>
-                    <span>3D Card Flip reveal with sound & confetti</span>
+                    <span>The card flips. Confetti if you nail it.</span>
                   </div>
                 </div>
               </div>
@@ -431,7 +431,7 @@
                   onClick={() => onSelectGame('cinehint')}
                   className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-sm transition shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2"
                 >
-                  <span>Play CineHint</span>
+                  <span>Jump into CineHint</span>
                   <span>→</span>
                 </button>
               </div>
@@ -445,7 +445,7 @@
                     🔤
                   </div>
                   <span className="px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 text-xs font-bold">
-                    Game 2 • Decipher Title
+                    The vowels ran
                   </span>
                 </div>
 
@@ -453,24 +453,24 @@
                   VowelVanish
                 </h3>
                 <p className="text-xs font-semibold text-cyan-400/90 mb-4 uppercase tracking-wider">
-                  Vowelless Movie Title Guess
+                  Read the bones of the title
                 </p>
                 <p className="text-slate-300 text-sm leading-relaxed mb-6">
-                  All vowels (A, E, I, O, U) have been stripped from famous movie titles! Can you recognize "NT R ST LL R" or "TH G DF TH R" before time runs out?
+                  Every A, E, I, O, and U disappeared. "NT R ST LL R" is staring back. Crack it before the buzzer, or watch the room crack up.
                 </p>
 
                 <div className="space-y-2 mb-8 text-xs text-slate-400">
                   <div className="flex items-center gap-2">
                     <span className="text-cyan-400">✓</span>
-                    <span>Supports Couch Party & Play Online</span>
+                    <span>Same couch, or a room full of rivals</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-cyan-400">✓</span>
-                    <span>Fast-paced vowelless letter puzzles</span>
+                    <span>Lightning rounds. Zero vowels. Pure panic.</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-cyan-400">✓</span>
-                    <span>Dynamic vowel unlocking & director clues</span>
+                    <span>First brain to yell the title owns the round</span>
                   </div>
                 </div>
               </div>
@@ -480,7 +480,7 @@
                   onClick={() => onSelectGame('vowelvanish')}
                   className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-black text-sm transition shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2"
                 >
-                  <span>Play VowelVanish</span>
+                  <span>Crack VowelVanish</span>
                   <span>→</span>
                 </button>
               </div>
@@ -496,6 +496,7 @@
       const [onlineTab, setOnlineTab] = React.useState(initialRoomCode ? 'join' : 'create');
       const [selectedCategory, setSelectedCategory] = React.useState("ALL");
       const [timerDuration, setTimerDuration] = React.useState(30);
+      const [totalRounds, setTotalRounds] = React.useState(5);
       const [gameState, setGameState] = React.useState('setup');
       const [currentMovieIndex, setCurrentMovieIndex] = React.useState(0);
       const [timeLeft, setTimeLeft] = React.useState(30);
@@ -546,6 +547,7 @@
                 if (data.ok) {
                   setRoomState(data);
                   setTimeLeft(data.room.timeLeft);
+                  if (data.room.totalRounds) setTotalRounds(data.room.totalRounds);
 
                   if (data.room.status === 'lobby') {
                     setGameState('lobby');
@@ -606,7 +608,7 @@
       const handleCreateOnlineRoom = async (e) => {
         if (e && e.preventDefault) e.preventDefault();
         if (!playerName.trim()) {
-          alert("Please enter your name first!");
+          alert("Drop a name first. The room has to cheer for someone.");
           return;
         }
         handleSavePlayerName(playerName.trim());
@@ -618,9 +620,7 @@
             body: JSON.stringify({
               hostName: playerName.trim(),
               playerId,
-              gameId: 'cinehint',
-              category: selectedCategory,
-              timerDuration
+              gameId: 'cinehint'
             })
           });
           const data = await res.json();
@@ -642,11 +642,11 @@
         if (e && e.preventDefault) e.preventDefault();
         const code = (joinCodeInput || '').trim().toUpperCase();
         if (!playerName.trim()) {
-          alert("Please enter your name first!");
+          alert("Drop a name first. The room has to cheer for someone.");
           return;
         }
         if (!code) {
-          alert("Please enter a room code!");
+          alert("Need a room code. Grab it from the host.");
           return;
         }
         handleSavePlayerName(playerName.trim());
@@ -676,13 +676,25 @@
         }
       };
 
+      React.useEffect(() => {
+        if (initialRoomCode && (playerName || '').trim() && !roomCode) {
+          handleJoinOnlineRoom();
+        }
+      }, []);
+
       const handleStartOnlineGame = async () => {
         if (!roomCode) return;
         try {
           const res = await fetch('./api/room/start', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ roomCode, playerId })
+            body: JSON.stringify({
+              roomCode,
+              playerId,
+              category: selectedCategory,
+              timerDuration,
+              totalRounds
+            })
           });
           const data = await res.json();
           if (data.ok) {
@@ -693,7 +705,7 @@
             setGameState('playing');
             if (window.soundEngine) window.soundEngine.playTick();
           } else {
-            alert(data.error || "Unable to start game.");
+            alert(data.error || "Unable to start round.");
           }
         } catch (err) {
           alert("Network error starting game.");
@@ -717,6 +729,37 @@
         });
       };
 
+      const handleSetTotalRounds = async (n) => {
+        setTotalRounds(n);
+        if (!roomCode) return;
+        try {
+          const res = await fetch('./api/room/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ roomCode, playerId, totalRounds: n })
+          });
+          const data = await res.json();
+          if (!data.ok) alert(data.error || "Couldn't update the round count.");
+        } catch (err) {
+          alert("Network error updating rounds.");
+        }
+      };
+
+      const handleRematch = async () => {
+        if (!roomCode) return;
+        try {
+          const res = await fetch('./api/room/rematch', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ roomCode, playerId })
+          });
+          const data = await res.json();
+          if (!data.ok) alert(data.error || "Couldn't start a rematch.");
+        } catch (err) {
+          alert("Network error starting rematch.");
+        }
+      };
+
       const handleOnlineSubmitGuess = async (e) => {
         e.preventDefault();
         if (!userGuess.trim() || !roomCode) return;
@@ -735,12 +778,12 @@
           const data = await res.json();
           if (data.ok) {
             if (data.correct) {
-              setOnlineFeedback(`🎉 CORRECT! +${data.pointsGained} points!`);
+              setOnlineFeedback(`🎉 YES. +${data.pointsGained} points. The room heard that.`);
               if (window.soundEngine) window.soundEngine.playWin();
               if (window.confetti) window.confetti({ particleCount: 90, spread: 70 });
               setUserGuess('');
             } else {
-              setOnlineFeedback(`❌ ${data.message || 'Incorrect guess!'}`);
+              setOnlineFeedback(`❌ ${data.message || 'Nope. The room is still guessing.'}`);
               if (window.soundEngine) window.soundEngine.playBuzzer();
               setTimeout(() => setOnlineFeedback(null), 3000);
             }
@@ -838,11 +881,11 @@
               onClick={onBack}
               className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-2 transition"
             >
-              <span>← Back to Games</span>
+              <span>← Back to the shelf</span>
             </button>
 
             <span className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-amber-400 font-bold text-xs">
-              {playMode === 'couch' ? '🛋️ Couch Mode' : (roomCode ? `🌐 Room: ${roomCode}` : '🌐 Play Online')}
+              {playMode === 'couch' ? '🎮 Solo & Party' : (roomCode ? `🌐 Room: ${roomCode}` : '🌐 Play Online')}
             </span>
           </div>
 
@@ -854,19 +897,19 @@
                   🎬
                 </div>
                 <h2 className="text-3xl font-black font-serif-cinzel text-amber-300 mb-1">
-                  CineHint Party Setup
+                  CineHint is live
                 </h2>
                 <p className="text-xs text-slate-300">
-                  Guess the movie from hints before the timer runs out!
+                  Hints land. Friends yell. First correct title steals the round.
                 </p>
               </div>
 
               {/* Mode Selector: Couch Mode vs Play Online */}
               <div className="bg-slate-950/80 p-4 rounded-2xl border border-slate-800">
                 <label className="block text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
-                  Select Mode
+                  How are you playing?
                 </label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={() => setPlayMode('couch')}
@@ -876,8 +919,8 @@
                         : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
                     }`}
                   >
-                    <div className="text-base font-bold mb-1">🛋️ Couch Mode</div>
-                    <div className="text-[11px] text-slate-300">Play together on one screen.</div>
+                    <div className="text-base font-bold mb-1">🎮 Solo & Party</div>
+                    <div className="text-[11px] text-slate-300">Warm up alone, or pass one screen and let the couch go loud.</div>
                   </button>
 
                   <button
@@ -890,7 +933,7 @@
                     }`}
                   >
                     <div className="text-base font-bold mb-1">🌐 Play Online</div>
-                    <div className="text-[11px] text-slate-300">Create or join a room and wait in the lobby.</div>
+                    <div className="text-[11px] text-slate-300">Open a room, drop the code in the group chat, then set each round when you're ready.</div>
                   </button>
                 </div>
               </div>
@@ -923,7 +966,7 @@
 
                     <div>
                       <label className="block text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
-                        Timer Duration
+                        Beat the clock
                       </label>
                       <div className="grid grid-cols-3 gap-2">
                         {[15, 30, 45].map((seconds) => (
@@ -949,7 +992,7 @@
                     onClick={handleStartGame}
                     className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black text-base shadow-xl shadow-amber-500/20 hover:brightness-110 transition active:scale-95"
                   >
-                    Start Game 🚀
+                    Let's go 🚀
                   </button>
                 </div>
               )}
@@ -967,7 +1010,7 @@
                           : 'text-slate-300 hover:text-white'
                       }`}
                     >
-                      Create Room
+                      Open a room
                     </button>
                     <button
                       type="button"
@@ -978,7 +1021,7 @@
                           : 'text-slate-300 hover:text-white'
                       }`}
                     >
-                      Join Room
+                      Join a party
                     </button>
                   </div>
 
@@ -986,93 +1029,55 @@
                     <form onSubmit={handleCreateOnlineRoom} className="space-y-4">
                       <div>
                         <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                          Your Name <span className="text-rose-400">*</span>
+                          What do we shout? <span className="text-rose-400">*</span>
                         </label>
                         <input
                           type="text"
                           required
                           value={playerName}
                           onChange={(e) => handleSavePlayerName(e.target.value)}
-                          placeholder="Enter your name"
+                          placeholder="Your name. Make it legendary."
                           className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-purple-400 font-semibold"
                         />
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-xs font-bold text-slate-300 mb-1.5">Category</label>
-                          <div className="grid grid-cols-3 gap-2">
-                            {["ALL", "Sci-Fi", "Classics"].map((cat) => (
-                              <button
-                                type="button"
-                                key={cat}
-                                onClick={() => setSelectedCategory(cat)}
-                                className={`py-2 px-2 rounded-xl border text-xs font-bold transition ${
-                                  selectedCategory === cat
-                                    ? 'bg-amber-500 text-slate-950 border-amber-400'
-                                    : 'bg-slate-900 text-slate-300 border-slate-800'
-                                }`}
-                              >
-                                {cat}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-slate-300 mb-1.5">Timer</label>
-                          <div className="grid grid-cols-3 gap-2">
-                            {[15, 30, 45].map((seconds) => (
-                              <button
-                                type="button"
-                                key={seconds}
-                                onClick={() => setTimerDuration(seconds)}
-                                className={`py-2 px-2 rounded-xl border text-xs font-bold transition ${
-                                  timerDuration === seconds
-                                    ? 'bg-amber-500 text-slate-950 border-amber-400'
-                                    : 'bg-slate-900 text-slate-300 border-slate-800'
-                                }`}
-                              >
-                                ⏱️ {seconds}s
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
+                      <p className="text-[11px] text-slate-400 leading-relaxed">
+                        Name in. Room open. You pick how many rounds, then the category and clock, right before each one starts.
+                      </p>
 
                       <button
                         type="submit"
                         className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-black text-sm shadow-lg shadow-purple-600/30 hover:brightness-110 transition"
                       >
-                        Create Room
+                        Open a room
                       </button>
                     </form>
                   ) : (
                     <form onSubmit={handleJoinOnlineRoom} className="space-y-4">
                       <div>
                         <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                          Your Name <span className="text-rose-400">*</span>
+                          What do we shout? <span className="text-rose-400">*</span>
                         </label>
                         <input
                           type="text"
                           required
                           value={playerName}
                           onChange={(e) => handleSavePlayerName(e.target.value)}
-                          placeholder="Enter your name"
+                          placeholder="Your name. Make it legendary."
                           className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-purple-400 font-semibold"
                         />
                       </div>
 
                       <div>
                         <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                          Room Code <span className="text-rose-400">*</span>
+                          Got a code? <span className="text-rose-400">*</span>
                         </label>
                         <input
                           type="text"
                           required
                           value={joinCodeInput}
                           onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
-                          placeholder="Enter room code"
+                          placeholder="Paste the room code"
                           maxLength={6}
                           className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono uppercase tracking-wider focus:outline-none focus:border-purple-400"
                         />
@@ -1082,7 +1087,7 @@
                         type="submit"
                         className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-black text-sm shadow-lg shadow-purple-600/30 hover:brightness-110 transition"
                       >
-                        Join Room
+                        Join a party
                       </button>
                     </form>
                   )}
@@ -1100,7 +1105,7 @@
                   onClick={handleCopyRoomCode}
                   className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-purple-200 border border-purple-500/40 font-bold text-xs transition"
                 >
-                  {copiedCode ? '✅ Room Code Copied' : `Copy Room Code (${roomCode})`}
+                  {copiedCode ? '✅ Code copied. Send it.' : `Copy code ${roomCode}`}
                 </button>
 
                 <button
@@ -1108,29 +1113,106 @@
                   onClick={handleCopyInviteLink}
                   className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition"
                 >
-                  {copiedLink ? '✅ Invite Link Copied' : 'Copy Invite Link'}
+                  {copiedLink ? '✅ Invite copied. Blow up the chat.' : 'Copy the invite'}
                 </button>
               </div>
 
               <div className="p-5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">
+                {(roomState?.players || []).length === 0 && (
+                  <div className="px-4 py-2.5 text-sm text-slate-400">The couch is empty. Send the code.</div>
+                )}
                 {(roomState?.players || []).map((p, idx) => (
                   <div
                     key={p.player_id || idx}
-                    className="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-100 text-sm font-semibold"
+                    className="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-100 text-sm font-semibold flex items-center justify-between"
                   >
-                    {p.name}
+                    <span>{p.name}</span>
+                    {p.player_id === roomState?.room?.hostId && (
+                      <span className="text-[10px] uppercase tracking-wider text-amber-300">Host</span>
+                    )}
                   </div>
                 ))}
               </div>
 
-              {isHost && (
-                <button
-                  type="button"
-                  onClick={handleStartOnlineGame}
-                  className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black text-base shadow-xl shadow-amber-500/20 hover:brightness-110 transition active:scale-95"
-                >
-                  Start Game
-                </button>
+              <div>
+                <label className="block text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
+                  How many rounds can you take?
+                </label>
+                <div className="grid grid-cols-4 gap-2">
+                  {[3, 5, 8, 10].map((n) => (
+                    <button
+                      type="button"
+                      key={n}
+                      disabled={!isHost}
+                      onClick={() => handleSetTotalRounds(n)}
+                      className={`py-2.5 rounded-xl border text-xs font-black transition ${
+                        totalRounds === n
+                          ? 'bg-amber-500 text-slate-950 border-amber-400'
+                          : 'bg-slate-900 text-slate-300 border-slate-800'
+                      } ${!isHost ? 'opacity-80 cursor-default' : ''}`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {isHost ? (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
+                      Round 1 category. Choose the chaos.
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {["ALL", "Sci-Fi", "Classics"].map((cat) => (
+                        <button
+                          type="button"
+                          key={cat}
+                          onClick={() => setSelectedCategory(cat)}
+                          className={`py-2 px-2 rounded-xl border text-xs font-bold transition ${
+                            selectedCategory === cat
+                              ? 'bg-amber-500 text-slate-950 border-amber-400'
+                              : 'bg-slate-900 text-slate-300 border-slate-800'
+                          }`}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
+                      How long do they get?
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[15, 30, 45].map((seconds) => (
+                        <button
+                          type="button"
+                          key={seconds}
+                          onClick={() => setTimerDuration(seconds)}
+                          className={`py-2 px-2 rounded-xl border text-xs font-bold transition ${
+                            timerDuration === seconds
+                              ? 'bg-amber-500 text-slate-950 border-amber-400'
+                              : 'bg-slate-900 text-slate-300 border-slate-800'
+                          }`}
+                        >
+                          ⏱️ {seconds}s
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleStartOnlineGame}
+                    className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black text-base shadow-xl shadow-amber-500/20 hover:brightness-110 transition active:scale-95"
+                  >
+                    Fire round 1 of {totalRounds}
+                  </button>
+                </div>
+              ) : (
+                <p className="text-center text-sm text-slate-300">
+                  Host's got the deck. This match is {totalRounds} rounds. Stretch. Trash-talk. It's coming.
+                </p>
               )}
             </div>
           )}
@@ -1142,7 +1224,7 @@
                 <div className="md:col-span-2 rounded-3xl card-face-gold p-6 sm:p-8 text-slate-100 shadow-2xl">
                   <div className="flex items-center justify-between mb-6">
                     <span className="px-3 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 text-xs font-bold">
-                      {activeOnlineMovie.category} • #{roomState.room.currentMovieIndex + 1} / {roomState.room.totalMovies}
+                      Round {roomState.room.roundNumber || 1} / {roomState.room.totalRounds || totalRounds} • {activeOnlineMovie.category}
                     </span>
 
                     <div className="flex items-center gap-2 px-4 py-2 rounded-xl font-mono-code font-bold text-lg bg-amber-500/20 text-amber-300 border border-amber-500/40">
@@ -1153,7 +1235,7 @@
 
                   {roomState.room.winnerName && (
                     <div className="p-3.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-center text-emerald-300 font-extrabold text-sm mb-4">
-                      🎉 {roomState.room.winnerName} Guessed Correctly First!
+                      🎉 {roomState.room.winnerName} called it first!
                     </div>
                   )}
 
@@ -1165,7 +1247,7 @@
 
                   <div className="p-6 rounded-2xl bg-slate-950/80 border border-slate-800 text-center mb-6">
                     <span className="text-[10px] font-bold tracking-widest text-amber-400 uppercase mb-2 block">
-                      Movie Hint Clue #{hintLevel}
+                      Clue #{hintLevel}. Don't blink.
                     </span>
                     <p className="text-base sm:text-xl font-medium text-slate-100 leading-relaxed italic">
                       "{activeOnlineMovie.hints?.[hintLevel - 1] || activeOnlineMovie.hints?.[0]}"
@@ -1180,7 +1262,7 @@
                           onClick={() => setHintLevel(h => h + 1)}
                           className="text-amber-400 font-bold hover:underline"
                         >
-                          💡 Unlock Next Clue
+                          💡 Hit me with another hint
                         </button>
                       )}
                     </div>
@@ -1188,7 +1270,7 @@
 
                   {roomState.room.status === 'revealed' ? (
                     <div className="p-6 rounded-2xl bg-slate-950/90 border border-slate-800 text-center space-y-3 mb-6">
-                      <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest block">Revealed Movie Title</span>
+                      <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest block">There it is</span>
                       <h3 className="text-3xl font-black font-serif-cinzel text-amber-300">
                         {activeOnlineMovie.title} ({activeOnlineMovie.year})
                       </h3>
@@ -1200,32 +1282,99 @@
                         type="text"
                         value={userGuess}
                         onChange={(e) => setUserGuess(e.target.value)}
-                        placeholder="Type the movie title..."
+                        placeholder="Shout the title..."
                         className="flex-1 px-4 py-3 rounded-xl bg-slate-900 border border-purple-500/40 text-slate-100 text-sm font-semibold focus:outline-none focus:border-purple-400"
                       />
                       <button
                         type="submit"
                         className="px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm transition"
                       >
-                        Submit
+                        Lock it in
                       </button>
                     </form>
                   )}
 
                   {roomState.room.status === 'revealed' && (
-                    <button
-                      type="button"
-                      onClick={handleOnlineNextMovie}
-                      className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-sm shadow-lg transition"
-                    >
-                      Next Movie ➔
-                    </button>
+                    roomState.room.matchComplete ? (
+                      <div className="space-y-3">
+                        <p className="text-center text-sm font-bold text-amber-200">
+                          That's the night. Look who's on top.
+                        </p>
+                        {isHost ? (
+                          <button
+                            type="button"
+                            onClick={handleRematch}
+                            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-sm shadow-lg transition"
+                          >
+                            Run it back
+                          </button>
+                        ) : (
+                          <p className="text-center text-xs text-slate-400">That's the match. Eyes on the host for a rematch.</p>
+                        )}
+                      </div>
+                    ) : isHost ? (
+                      <div className="space-y-4">
+                        <div>
+                          <label className="block text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
+                            Next round's category
+                          </label>
+                          <div className="grid grid-cols-3 gap-2">
+                            {["ALL", "Sci-Fi", "Classics"].map((cat) => (
+                              <button
+                                type="button"
+                                key={cat}
+                                onClick={() => setSelectedCategory(cat)}
+                                className={`py-2 px-2 rounded-xl border text-xs font-bold transition ${
+                                  selectedCategory === cat
+                                    ? 'bg-amber-500 text-slate-950 border-amber-400'
+                                    : 'bg-slate-900 text-slate-300 border-slate-800'
+                                }`}
+                              >
+                                {cat}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-amber-300 uppercase tracking-wider mb-2">
+                            How long do they get?
+                          </label>
+                          <div className="grid grid-cols-3 gap-2">
+                            {[15, 30, 45].map((seconds) => (
+                              <button
+                                type="button"
+                                key={seconds}
+                                onClick={() => setTimerDuration(seconds)}
+                                className={`py-2 px-2 rounded-xl border text-xs font-bold transition ${
+                                  timerDuration === seconds
+                                    ? 'bg-amber-500 text-slate-950 border-amber-400'
+                                    : 'bg-slate-900 text-slate-300 border-slate-800'
+                                }`}
+                              >
+                                ⏱️ {seconds}s
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleStartOnlineGame}
+                          className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-sm shadow-lg transition"
+                        >
+                          Fire round {(roomState.room.roundNumber || 1) + 1} of {roomState.room.totalRounds || totalRounds}
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="text-center text-sm text-slate-300">
+                        Host is loading round {(roomState.room.roundNumber || 1) + 1}. Get loud.
+                      </p>
+                    )
                   )}
                 </div>
 
                 <div className="p-6 rounded-3xl bg-slate-950/90 border border-slate-800">
                   <h3 className="text-sm font-bold text-purple-300 uppercase tracking-wider mb-4">
-                    🏆 Room Standings
+                    🏆 Who's owning the room
                   </h3>
                   <div className="space-y-2">
                     {(roomState.players || []).map((p, idx) => (
@@ -1272,7 +1421,7 @@
 
                   <div className="p-6 sm:p-8 rounded-2xl bg-slate-950/80 border border-slate-800 text-center mb-6">
                     <span className="text-[10px] font-bold tracking-widest text-amber-400 uppercase mb-2 block">
-                      Movie Hint Clue #{hintLevel}
+                      Clue #{hintLevel}. Don't blink.
                     </span>
                     <p className="text-base sm:text-xl font-medium text-slate-100 leading-relaxed italic">
                       "{currentMovie.hints[hintLevel - 1] || currentMovie.hints[0]}"
@@ -1281,14 +1430,14 @@
 
                   {currentMovie.hints.length > 1 && (
                     <div className="flex items-center justify-between text-xs mb-6 text-slate-400 px-1">
-                      <span>Total Hints Available: {currentMovie.hints.length}</span>
+                      <span>Hints in the deck: {currentMovie.hints.length}</span>
                       {hintLevel < currentMovie.hints.length && (
                         <button
                           type="button"
                           onClick={() => setHintLevel(h => h + 1)}
                           className="text-amber-400 font-bold hover:underline"
                         >
-                          💡 Unlock Next Clue
+                          💡 Hit me with another hint
                         </button>
                       )}
                     </div>
@@ -1300,14 +1449,14 @@
                       onClick={handleRevealClick}
                       className="flex-1 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-lg transition"
                     >
-                      🎴 Flip Card / Reveal Answer
+                      🎴 Flip it. Show them.
                     </button>
                     <button
                       type="button"
                       onClick={handleNextMovie}
                       className="flex-1 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-bold text-sm transition"
                     >
-                      Next Movie ➔
+                      Next one. No mercy. ➔
                     </button>
                   </div>
 
@@ -1318,12 +1467,12 @@
                   <div className="text-center mb-6">
                     {gameResult === 'timeout' && (
                       <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/40 text-xs font-extrabold mb-3">
-                        ⏰ TIME'S UP!
+                        ⏰ TIME. The room wins.
                       </div>
                     )}
                     {gameResult === 'revealed' && (
                       <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-extrabold mb-3">
-                        🎴 MOVIE REVEALED (+{scoreEarned} PTS)
+                        🎴 REVEALED (+{scoreEarned} PTS)
                       </div>
                     )}
 
@@ -1338,7 +1487,7 @@
                   {currentMovie.quoteHint && (
                     <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 text-center mb-6">
                       <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest block mb-1">
-                        Famous Quote
+                        The line everyone knows
                       </span>
                       <p className="text-sm font-medium italic text-slate-200">
                         "{currentMovie.quoteHint}"
@@ -1351,7 +1500,7 @@
                     onClick={handleNextMovie}
                     className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-sm shadow-lg transition"
                   >
-                    Next Movie ➔
+                    Next one. No mercy. ➔
                   </button>
                 </div>
               </div>
@@ -1366,6 +1515,8 @@
       const [playMode, setPlayMode] = React.useState(initialRoomCode ? 'online' : 'couch');
       const [onlineTab, setOnlineTab] = React.useState(initialRoomCode ? 'join' : 'create');
       const [timerDuration, setTimerDuration] = React.useState(20);
+      const [selectedCategory, setSelectedCategory] = React.useState("ALL");
+      const [totalRounds, setTotalRounds] = React.useState(5);
       const [gameState, setGameState] = React.useState('setup');
       const [currentMovieIndex, setCurrentMovieIndex] = React.useState(0);
       const [timeLeft, setTimeLeft] = React.useState(20);
@@ -1390,7 +1541,10 @@
       const [copiedLink, setCopiedLink] = React.useState(false);
 
       const movieList = movies && movies.length > 0 ? movies : (window.CINE_MOVIES || []);
-      const currentMovie = movieList[currentMovieIndex] || movieList[0];
+      const filteredMovies = selectedCategory === "ALL"
+        ? movieList
+        : movieList.filter((m) => (m.category || "").toLowerCase().includes(selectedCategory.toLowerCase()));
+      const currentMovie = filteredMovies[currentMovieIndex] || filteredMovies[0];
 
       React.useEffect(() => {
         if (initialRoomCode) {
@@ -1430,6 +1584,7 @@
                 if (data.ok) {
                   setRoomState(data);
                   setTimeLeft(data.room.timeLeft);
+                  if (data.room.totalRounds) setTotalRounds(data.room.totalRounds);
 
                   if (data.room.status === 'lobby') {
                     setGameState('lobby');
@@ -1439,10 +1594,10 @@
                     setGameState('finished');
                     if (data.room.winnerName) {
                       setResultStatus('win');
-                      setFeedbackMessage(`🏆 ${data.room.winnerName} solved the puzzle first!`);
+                      setFeedbackMessage(`🏆 ${data.room.winnerName} cracked it first!`);
                     } else {
                       setResultStatus('timeout');
-                      setFeedbackMessage("⏰ Time expired!");
+                      setFeedbackMessage("⏰ Time's gone. Here comes the title.");
                     }
                   } else if (data.room.status === 'playing') {
                     setGameState(prev => {
@@ -1472,7 +1627,7 @@
       const handleCreateOnlineRoom = async (e) => {
         if (e && e.preventDefault) e.preventDefault();
         if (!playerName.trim()) {
-          alert("Please enter your name first!");
+          alert("Drop a name first. The room has to cheer for someone.");
           return;
         }
         handleSavePlayerName(playerName.trim());
@@ -1484,8 +1639,7 @@
             body: JSON.stringify({
               hostName: playerName.trim(),
               playerId,
-              gameId: 'vowelvanish',
-              timerDuration
+              gameId: 'vowelvanish'
             })
           });
           const data = await res.json();
@@ -1507,11 +1661,11 @@
         if (e && e.preventDefault) e.preventDefault();
         const code = (joinCodeInput || '').trim().toUpperCase();
         if (!playerName.trim()) {
-          alert("Please enter your name first!");
+          alert("Drop a name first. The room has to cheer for someone.");
           return;
         }
         if (!code) {
-          alert("Please enter a room code!");
+          alert("Need a room code. Grab it from the host.");
           return;
         }
         handleSavePlayerName(playerName.trim());
@@ -1541,13 +1695,25 @@
         }
       };
 
+      React.useEffect(() => {
+        if (initialRoomCode && (playerName || '').trim() && !roomCode) {
+          handleJoinOnlineRoom();
+        }
+      }, []);
+
       const handleStartOnlineGame = async () => {
         if (!roomCode) return;
         try {
           const res = await fetch('./api/room/start', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ roomCode, playerId })
+            body: JSON.stringify({
+              roomCode,
+              playerId,
+              category: selectedCategory,
+              timerDuration,
+              totalRounds
+            })
           });
           const data = await res.json();
           if (data.ok) {
@@ -1581,6 +1747,37 @@
         });
       };
 
+      const handleSetTotalRounds = async (n) => {
+        setTotalRounds(n);
+        if (!roomCode) return;
+        try {
+          const res = await fetch('./api/room/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ roomCode, playerId, totalRounds: n })
+          });
+          const data = await res.json();
+          if (!data.ok) alert(data.error || "Couldn't update the round count.");
+        } catch (err) {
+          alert("Network error updating rounds.");
+        }
+      };
+
+      const handleRematch = async () => {
+        if (!roomCode) return;
+        try {
+          const res = await fetch('./api/room/rematch', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ roomCode, playerId })
+          });
+          const data = await res.json();
+          if (!data.ok) alert(data.error || "Couldn't start a rematch.");
+        } catch (err) {
+          alert("Network error starting rematch.");
+        }
+      };
+
       const handleStartGame = () => {
         setGameState('playing');
         setTimeLeft(timerDuration);
@@ -1607,7 +1804,7 @@
               }
             });
         } else {
-          setCurrentMovieIndex((prev) => (prev + 1) % movieList.length);
+          setCurrentMovieIndex((prev) => (prev + 1) % filteredMovies.length);
           handleStartGame();
         }
       };
@@ -1651,12 +1848,12 @@
               setGameState('finished');
               setResultStatus('win');
               setScore(data.pointsGained || 100);
-              setFeedbackMessage(`🎉 You solved the puzzle! +${data.pointsGained} PTS`);
+              setFeedbackMessage(`🎉 You cracked it! +${data.pointsGained} PTS`);
               if (window.soundEngine) window.soundEngine.playWin();
               if (window.confetti) window.confetti({ particleCount: 80, spread: 70 });
             } else {
               if (window.soundEngine) window.soundEngine.playBuzzer();
-              alert("❌ Incorrect guess! Check the consonants carefully.");
+              alert("❌ Not it. Those consonants are laughing at you.");
             }
           }
         } catch (err) {
@@ -1698,11 +1895,11 @@
               onClick={onBack}
               className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-2 transition"
             >
-              <span>← Back to Games</span>
+              <span>← Back to the shelf</span>
             </button>
 
             <span className="px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-cyan-400 font-bold text-xs">
-              {playMode === 'couch' ? '🛋️ Couch Mode' : (roomCode ? `🌐 Room: ${roomCode}` : '🌐 Play Online')}
+              {playMode === 'couch' ? '🎮 Solo & Party' : (roomCode ? `🌐 Room: ${roomCode}` : '🌐 Play Online')}
             </span>
           </div>
 
@@ -1714,18 +1911,18 @@
                   🔤
                 </div>
                 <h2 className="text-3xl font-black font-serif-cinzel text-cyan-300 mb-1">
-                  VowelVanish Party Setup
+                  The vowels just left
                 </h2>
                 <p className="text-xs text-slate-300">
-                  Vowels (A, E, I, O, U) have been stripped! Guess the movie before the timer ends.
+                  A, E, I, O, U packed their bags. Rebuild the title before the buzzer.
                 </p>
               </div>
 
               <div className="bg-slate-950/80 p-4 rounded-2xl border border-slate-800">
                 <label className="block text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">
-                  Select Mode
+                  How are you playing?
                 </label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={() => setPlayMode('couch')}
@@ -1735,8 +1932,8 @@
                         : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
                     }`}
                   >
-                    <div className="text-base font-bold mb-1">🛋️ Couch Mode</div>
-                    <div className="text-[11px] text-slate-300">Play together on one screen.</div>
+                    <div className="text-base font-bold mb-1">🎮 Solo & Party</div>
+                    <div className="text-[11px] text-slate-300">Warm up alone, or pass one screen and let the couch go loud.</div>
                   </button>
 
                   <button
@@ -1749,7 +1946,7 @@
                     }`}
                   >
                     <div className="text-base font-bold mb-1">🌐 Play Online</div>
-                    <div className="text-[11px] text-slate-300">Create or join a room and wait in the lobby.</div>
+                    <div className="text-[11px] text-slate-300">Open a room, drop the code in the group chat, then set each round when you're ready.</div>
                   </button>
                 </div>
               </div>
@@ -1758,7 +1955,28 @@
                 <div className="space-y-6">
                   <div>
                     <label className="block text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">
-                      Timer Duration
+                      Category
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {["ALL", "Sci-Fi", "Classics"].map((cat) => (
+                        <button
+                          type="button"
+                          key={cat}
+                          onClick={() => { setSelectedCategory(cat); setCurrentMovieIndex(0); }}
+                          className={`py-2 px-2 rounded-xl border text-xs font-bold transition ${
+                            selectedCategory === cat
+                              ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                              : 'bg-slate-900 text-slate-300 border-slate-800'
+                          }`}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">
+                      Beat the clock
                     </label>
                     <div className="grid grid-cols-3 gap-2">
                       {[10, 20, 30].map((sec) => (
@@ -1783,7 +2001,7 @@
                     onClick={handleStartGame}
                     className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-400 to-cyan-500 text-slate-950 font-black text-base shadow-xl shadow-cyan-500/20 hover:brightness-110 transition active:scale-95"
                   >
-                    Start Game 🚀
+                    Let's go 🚀
                   </button>
                 </div>
               )}
@@ -1800,7 +2018,7 @@
                           : 'text-slate-300 hover:text-white'
                       }`}
                     >
-                      Create Room
+                      Open a room
                     </button>
                     <button
                       type="button"
@@ -1811,7 +2029,7 @@
                           : 'text-slate-300 hover:text-white'
                       }`}
                     >
-                      Join Room
+                      Join a party
                     </button>
                   </div>
 
@@ -1819,71 +2037,55 @@
                     <form onSubmit={handleCreateOnlineRoom} className="space-y-4">
                       <div>
                         <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                          Your Name <span className="text-rose-400">*</span>
+                          What do we shout? <span className="text-rose-400">*</span>
                         </label>
                         <input
                           type="text"
                           required
                           value={playerName}
                           onChange={(e) => handleSavePlayerName(e.target.value)}
-                          placeholder="Enter your name"
+                          placeholder="Your name. Make it legendary."
                           className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400 font-semibold"
                         />
                       </div>
 
-                      <div>
-                        <label className="block text-xs font-bold text-slate-300 mb-1.5">Timer Duration</label>
-                        <div className="grid grid-cols-3 gap-2">
-                          {[10, 20, 30].map((sec) => (
-                            <button
-                              type="button"
-                              key={sec}
-                              onClick={() => setTimerDuration(sec)}
-                              className={`py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
-                                timerDuration === sec
-                                  ? 'bg-cyan-500 text-slate-950 border-cyan-400'
-                                  : 'bg-slate-900 text-slate-300 border-slate-800'
-                              }`}
-                            >
-                              ⏱️ {sec}s
-                            </button>
-                          ))}
-                        </div>
-                      </div>
+                      <p className="text-[11px] text-slate-400 leading-relaxed">
+                        Name in. Room open. You pick how many rounds, then the category and clock, right before each one starts.
+                      </p>
 
                       <button
                         type="submit"
                         className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-black text-sm shadow-xl shadow-cyan-500/20 hover:brightness-110 transition"
                       >
-                        Create Room
+                        Open a room
                       </button>
                     </form>
                   ) : (
                     <form onSubmit={handleJoinOnlineRoom} className="space-y-4">
                       <div>
                         <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                          Your Name <span className="text-rose-400">*</span>
+                          What do we shout? <span className="text-rose-400">*</span>
                         </label>
                         <input
                           type="text"
                           required
                           value={playerName}
                           onChange={(e) => handleSavePlayerName(e.target.value)}
-                          placeholder="Enter your name"
+                          placeholder="Your name. Make it legendary."
                           className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400 font-semibold"
                         />
                       </div>
 
                       <div>
                         <label className="block text-xs font-bold text-slate-300 mb-1.5">
-                          Room Code <span className="text-rose-400">*</span>
+                          Got a code? <span className="text-rose-400">*</span>
                         </label>
                         <input
                           type="text"
                           required
                           value={joinCodeInput}
                           onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
-                          placeholder="Enter room code"
+                          placeholder="Paste the room code"
                           maxLength={6}
                           className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono uppercase tracking-wider focus:outline-none focus:border-cyan-400"
                         />
@@ -1893,7 +2095,7 @@
                         type="submit"
                         className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-black text-sm shadow-xl shadow-cyan-500/20 hover:brightness-110 transition"
                       >
-                        Join Room
+                        Join a party
                       </button>
                     </form>
                   )}
@@ -1911,7 +2113,7 @@
                   onClick={handleCopyRoomCode}
                   className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/40 font-bold text-xs transition"
                 >
-                  {copiedCode ? '✅ Room Code Copied' : `Copy Room Code (${roomCode})`}
+                  {copiedCode ? '✅ Code copied. Send it.' : `Copy code ${roomCode}`}
                 </button>
 
                 <button
@@ -1919,29 +2121,106 @@
                   onClick={handleCopyInviteLink}
                   className="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition"
                 >
-                  {copiedLink ? '✅ Invite Link Copied' : 'Copy Invite Link'}
+                  {copiedLink ? '✅ Invite copied. Blow up the chat.' : 'Copy the invite'}
                 </button>
               </div>
 
               <div className="p-5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">
+                {(roomState?.players || []).length === 0 && (
+                  <div className="px-4 py-2.5 text-sm text-slate-400">The couch is empty. Send the code.</div>
+                )}
                 {(roomState?.players || []).map((p, idx) => (
                   <div
                     key={p.player_id || idx}
-                    className="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-100 text-sm font-semibold"
+                    className="px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-100 text-sm font-semibold flex items-center justify-between"
                   >
-                    {p.name}
+                    <span>{p.name}</span>
+                    {p.player_id === roomState?.room?.hostId && (
+                      <span className="text-[10px] uppercase tracking-wider text-cyan-300">Host</span>
+                    )}
                   </div>
                 ))}
               </div>
 
-              {isHost && (
-                <button
-                  type="button"
-                  onClick={handleStartOnlineGame}
-                  className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-400 to-cyan-500 text-slate-950 font-black text-base shadow-xl shadow-cyan-500/20 hover:brightness-110 transition active:scale-95"
-                >
-                  Start Game
-                </button>
+              <div>
+                <label className="block text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">
+                  How many rounds can you take?
+                </label>
+                <div className="grid grid-cols-4 gap-2">
+                  {[3, 5, 8, 10].map((n) => (
+                    <button
+                      type="button"
+                      key={n}
+                      disabled={!isHost}
+                      onClick={() => handleSetTotalRounds(n)}
+                      className={`py-2.5 rounded-xl border text-xs font-black transition ${
+                        totalRounds === n
+                          ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                          : 'bg-slate-900 text-slate-300 border-slate-800'
+                      } ${!isHost ? 'opacity-80 cursor-default' : ''}`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {isHost ? (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">
+                      Round 1 category. Choose the chaos.
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {["ALL", "Sci-Fi", "Classics"].map((cat) => (
+                        <button
+                          type="button"
+                          key={cat}
+                          onClick={() => setSelectedCategory(cat)}
+                          className={`py-2 px-2 rounded-xl border text-xs font-bold transition ${
+                            selectedCategory === cat
+                              ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                              : 'bg-slate-900 text-slate-300 border-slate-800'
+                          }`}
+                        >
+                          {cat}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">
+                      How long do they get?
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[10, 20, 30].map((sec) => (
+                        <button
+                          type="button"
+                          key={sec}
+                          onClick={() => setTimerDuration(sec)}
+                          className={`py-2 px-2 rounded-xl border text-xs font-bold transition ${
+                            timerDuration === sec
+                              ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                              : 'bg-slate-900 text-slate-300 border-slate-800'
+                          }`}
+                        >
+                          ⏱️ {sec}s
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleStartOnlineGame}
+                    className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-400 to-cyan-500 text-slate-950 font-black text-base shadow-xl shadow-cyan-500/20 hover:brightness-110 transition active:scale-95"
+                  >
+                    Fire round 1 of {totalRounds}
+                  </button>
+                </div>
+              ) : (
+                <p className="text-center text-sm text-slate-300">
+                  Host's got the deck. This match is {totalRounds} rounds. Stretch. Trash-talk. It's coming.
+                </p>
               )}
             </div>
           )}
@@ -1951,6 +2230,9 @@
             <div className="w-full max-w-2xl mx-auto rounded-3xl glass-panel border border-cyan-500/40 p-6 sm:p-8 text-slate-100 shadow-2xl space-y-6">
               <div className="flex items-center justify-between">
                 <span className="px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 text-xs font-bold">
+                  {playMode === 'online' && roomState?.room?.roundNumber
+                    ? `Round ${roomState.room.roundNumber}/${roomState.room.totalRounds} • `
+                    : ''}
                   Category: {activeMovieObj?.category}
                 </span>
 
@@ -1966,7 +2248,7 @@
 
               <div className="p-8 rounded-2xl bg-slate-950/90 border border-slate-800 text-center shadow-inner">
                 <span className="text-[10px] font-bold tracking-widest text-cyan-400 uppercase mb-3 block">
-                  Vowelless Movie Title
+                  The title, minus every vowel
                 </span>
 
                 <div className="text-3xl sm:text-5xl font-black font-mono-code tracking-[0.2em] text-cyan-300 py-4 border-y border-cyan-500/20 my-2 select-all">
@@ -1982,7 +2264,7 @@
                       onClick={handleRevealClick}
                       className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-400 to-cyan-500 text-slate-950 font-black text-base shadow-xl shadow-cyan-500/20 hover:brightness-110 transition active:scale-95"
                     >
-                      🎴 Reveal Movie Answer Now ➔
+                      🎴 Show them the title ➔
                     </button>
                   ) : (
                     <form onSubmit={handleOnlineGuessSubmit} className="flex gap-2">
@@ -1990,14 +2272,14 @@
                         type="text"
                         value={userGuess}
                         onChange={(e) => setUserGuess(e.target.value)}
-                        placeholder="Enter full movie name..."
+                        placeholder="Spell the whole title"
                         className="flex-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-400 font-semibold uppercase"
                       />
                       <button
                         type="submit"
                         className="px-6 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition"
                       >
-                        Submit
+                        Lock it in
                       </button>
                     </form>
                   )}
@@ -2013,7 +2295,7 @@
                   )}
 
                   <div>
-                    <span className="text-[10px] text-slate-400 uppercase tracking-widest block mb-1">Actual Movie Title</span>
+                    <span className="text-[10px] text-slate-400 uppercase tracking-widest block mb-1">The title was</span>
                     <h3 className="text-3xl font-black font-serif-cinzel text-cyan-300">
                       {activeMovieObj?.title} ({activeMovieObj?.year})
                     </h3>
@@ -2022,15 +2304,108 @@
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleNextMovie}
-                    className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-black text-sm shadow-lg shadow-cyan-500/20 hover:brightness-110 transition active:scale-95"
-                  >
-                    Next Movie ➔
-                  </button>
+                  {playMode !== 'online' && (
+                    <button
+                      type="button"
+                      onClick={handleNextMovie}
+                      className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-black text-sm shadow-lg shadow-cyan-500/20 hover:brightness-110 transition active:scale-95"
+                    >
+                      Next one. No mercy. ➔
+                    </button>
+                  )}
+
+                  {playMode === 'online' && roomState?.room?.matchComplete && (
+                    <div className="space-y-3">
+                      <p className="text-sm font-bold text-cyan-200">That's the night. Look who's on top.</p>
+                      {isHost ? (
+                        <button
+                          type="button"
+                          onClick={handleRematch}
+                          className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-black text-sm shadow-lg transition"
+                        >
+                          Run it back
+                        </button>
+                      ) : (
+                        <p className="text-xs text-slate-400">That's the match. Eyes on the host for a rematch.</p>
+                      )}
+                    </div>
+                  )}
+
+                  {playMode === 'online' && roomState?.room && !roomState.room.matchComplete && (
+                    isHost ? (
+                      <div className="space-y-4 text-left">
+                        <div>
+                          <label className="block text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">
+                            Next round's category
+                          </label>
+                          <div className="grid grid-cols-3 gap-2">
+                            {["ALL", "Sci-Fi", "Classics"].map((cat) => (
+                              <button
+                                type="button"
+                                key={cat}
+                                onClick={() => setSelectedCategory(cat)}
+                                className={`py-2 px-2 rounded-xl border text-xs font-bold transition ${
+                                  selectedCategory === cat
+                                    ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                                    : 'bg-slate-900 text-slate-300 border-slate-800'
+                                }`}
+                              >
+                                {cat}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">
+                            How long do they get?
+                          </label>
+                          <div className="grid grid-cols-3 gap-2">
+                            {[10, 20, 30].map((sec) => (
+                              <button
+                                type="button"
+                                key={sec}
+                                onClick={() => setTimerDuration(sec)}
+                                className={`py-2 px-2 rounded-xl border text-xs font-bold transition ${
+                                  timerDuration === sec
+                                    ? 'bg-cyan-500 text-slate-950 border-cyan-400'
+                                    : 'bg-slate-900 text-slate-300 border-slate-800'
+                                }`}
+                              >
+                                ⏱️ {sec}s
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleStartOnlineGame}
+                          className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-black text-sm shadow-lg transition"
+                        >
+                          Fire round {(roomState.room.roundNumber || 1) + 1} of {roomState.room.totalRounds || totalRounds}
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-slate-300">
+                        Host is loading round {(roomState.room.roundNumber || 1) + 1}. Get loud.
+                      </p>
+                    )
+                  )}
                 </div>
               )}
+            </div>
+          )}
+
+          {playMode === 'online' && roomState?.players && (gameState === 'playing' || gameState === 'finished') && (
+            <div className="max-w-2xl mx-auto mt-6 p-5 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-slate-300">
+              <h4 className="font-bold text-cyan-400 uppercase tracking-wider mb-3">Who's owning the room</h4>
+              <div className="space-y-2">
+                {roomState.players.map((p, idx) => (
+                  <div key={p.player_id || idx} className="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
+                    <span>#{idx + 1} {p.name}{p.player_id === roomState.room.hostId ? ' (Host)' : ''}</span>
+                    <span className="font-mono text-cyan-300">{p.score} pts</span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>
@@ -2146,15 +2521,15 @@
           <footer className="border-t border-slate-900 bg-slate-950 py-8 text-center text-xs text-slate-500 mt-12">
             <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-2">
-                <span className="font-serif-cinzel font-bold text-amber-400">CINEGUESS PRO</span>
-                <span>• Modular Movie Party Engine</span>
+                <span className="font-serif-cinzel font-bold text-amber-400">CINEGUESS</span>
+                <span>• House party games, ready when you are</span>
               </div>
               <div className="flex items-center gap-4 text-slate-400">
-                <span>couch party</span>
+                <span>pass the couch</span>
                 <span>•</span>
-                <span>online rooms</span>
+                <span>open a room</span>
                 <span>•</span>
-                <span>sessions & ads ready</span>
+                <span>keep the score</span>
               </div>
             </div>
           </footer>
