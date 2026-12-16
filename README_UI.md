@@ -19,7 +19,7 @@ Open the URL Wrangler prints (normally http://localhost:8787). Alternatively, do
 - `public/css/style.css`: new color tokens, responsive layout, game-specific colors, CSS cinema and puzzle art, subtle entrance and hover animations, focus indicators and reduced-motion support.
 - `public/js/components/Navbar.jsx`: removed the leftover unconditional score badge from the legacy component. The live application is the integrated JSX in `public/index.html`; it does not import the older JSX modules.
 
-Online matches now use all categories. Choose 3, 5, 8 or 10 rounds and press Start game once. CineHint runs for 30 seconds and VowelVanish for 20. The first room poll after a five-second reveal advances the shared match. Update both public/index.html and src/index.ts together. The default is dark mode; either theme stays selected across page loads. The interface uses the existing Plus Jakarta Sans font with standard sans-serif fallbacks.
+Online matches now use all categories. Choose 3, 5, 8 or 10 rounds and press Start game once. CineHint runs for 30 seconds and VowelVanish for 20. After the five-second reveal, a deadline check or a fresh room poll advances the shared match. Restart Wrangler and reload both players’ tabs after updating. Update both public/index.html and src/index.ts together. The default is dark mode; either theme stays selected across page loads. The interface uses the existing Plus Jakarta Sans font with standard sans-serif fallbacks.
 
 ## QA follow-up
 

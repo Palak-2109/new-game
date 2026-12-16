@@ -608,6 +608,47 @@
     }
 
     // --- 5. CINEHINT GAME COMPONENT ---
+    // Keep a single local deadline for a reveal, even when consecutive polls
+    // carry the same remaining time. Only the server decides the next puzzle.
+    function RoundCountdown({room, playerId, duration}) {
+      const [left, setLeft] = React.useState(null);
+      const latest = React.useRef(room);
+      latest.current = room;
+      React.useEffect(() => {
+        let deadline = Date.now() + 5000;
+        let pending = false, retryAt = 0, stopped = false;
+        const controller = new AbortController();
+        async function tick() {
+          const r = latest.current;
+          const now = Date.now();
+          const remaining = r.nextAt && r.serverTime ? r.nextAt - r.serverTime : (r.nextIn ?? 5) * 1000;
+          deadline = Math.min(deadline, now + Math.max(0, remaining));
+          setLeft(Math.max(0, Math.ceil((deadline - now) / 1000)));
+          if (pending || now < deadline || now < retryAt || stopped) return;
+          const legacy = r.nextIn == null && !r.nextAt;
+          if (legacy && r.hostId !== playerId) return;
+          pending = true;
+          retryAt = now + 2500;
+          try {
+            const response = await fetch('./api/room/' + (legacy ? 'start' : 'next'), {
+              method:'POST', signal:controller.signal, headers:{'Content-Type':'application/json'},
+              body:JSON.stringify({roomCode:r.code, playerId, roundNumber:r.roundNumber,
+                category:'ALL', timerDuration:duration, totalRounds:r.totalRounds})
+            });
+            const result = await response.json();
+            if (result.ok && result.roundNumber > r.roundNumber) stopped = true;
+          } catch (_) { /* Regular polls also advance the room. */ }
+          finally { pending = false; }
+        }
+        tick();
+        const timer = setInterval(tick, 200);
+        return () => { stopped = true; clearInterval(timer); controller.abort(); };
+      }, [room.code, room.roundNumber, playerId, duration]);
+      return <p role="status" className="text-center text-sm font-bold">
+        {left == null ? 'Next round coming up' : left > 0 ? 'Next round in ' + left + 's' : 'Syncing next round…'}
+      </p>;
+    }
+
     function CineHintGame({ movies, session, onStatsUpdated, onBack, initialRoomCode, onRoomCodeChange }) {
       const saved = React.useRef(history.state?.cineScreen || {}).current;
       const [playMode, setPlayMode] = React.useState(saved.playMode ?? (initialRoomCode ? 'online' : 'solo'));
@@ -674,11 +715,14 @@
       React.useEffect(() => {
         let timer = null;
         if (playMode === 'online' && roomCode) {
+          let sequence = 0, applied = 0;
           const fetchState = () => {
-            fetch(`./api/room/state?code=${encodeURIComponent(roomCode)}`)
+            const request = ++sequence;
+            fetch(`./api/room/state?code=${encodeURIComponent(roomCode)}&t=${Date.now()}`, {cache:'no-store'})
               .then(r => r.json())
               .then(data => {
-                if (data.ok) {
+                if (data.ok && request > applied) {
+                  applied = request;
                   if (lastRound.current !== data.room.roundNumber) {
                     lastRound.current = data.room.roundNumber;
                     setUserGuess('');
@@ -1470,7 +1514,7 @@
                         )}
                       </div>
                     ) : (
-                    <p role="status" className="text-center text-sm font-bold">Next round in {roomState.room.nextIn ?? 5}s</p>
+                    <RoundCountdown room={roomState.room} playerId={playerId} duration={30} />
                     )
                   )}
                 </div>
@@ -1737,11 +1781,14 @@
       React.useEffect(() => {
         let pollInterval = null;
         if (playMode === 'online' && roomCode) {
+          let sequence = 0, applied = 0;
           const fetchState = () => {
-            fetch(`./api/room/state?code=${encodeURIComponent(roomCode)}`)
+            const request = ++sequence;
+            fetch(`./api/room/state?code=${encodeURIComponent(roomCode)}&t=${Date.now()}`, {cache:'no-store'})
               .then(r => r.json())
               .then(data => {
-                if (data.ok) {
+                if (data.ok && request > applied) {
+                  applied = request;
                   if (lastRound.current !== data.room.roundNumber) {
                     lastRound.current = data.room.roundNumber;
                     setUserGuess('');
@@ -2495,8 +2542,8 @@
                     </div>
                   )}
 
-                  {playMode === 'online' && roomState?.room && !roomState.room.matchComplete && (
-                    <p role="status" className="text-center text-sm font-bold">Next round in {roomState.room.nextIn ?? 5}s</p>
+                  {playMode === 'online' && roomState?.room?.status === 'revealed' && !roomState.room.matchComplete && (
+                    <RoundCountdown room={roomState.room} playerId={playerId} duration={20} />
                   )}
                 </div>
               )}

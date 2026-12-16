@@ -529,6 +529,7 @@ function createGameApp(getStorageSql?: () => any) {
 
   // Get Room Live State
   app.get("/api/room/state", (c) => {
+    c.header("Cache-Control", "no-store");
     const code = (c.req.query("code") || "").toUpperCase().trim();
 
     let room: any = null;
@@ -599,6 +600,8 @@ function createGameApp(getStorageSql?: () => any) {
         totalRounds: room.total_rounds,
         roundNumber: room.round_number,
         matchComplete,
+        nextAt: room.next_at ?? null,
+        serverTime: Date.now(),
         nextIn: room.next_at ? Math.max(0, Math.ceil((room.next_at - Date.now()) / 1000)) : null,
         status,
         timeLeft,
@@ -680,13 +683,13 @@ function createGameApp(getStorageSql?: () => any) {
     return c.json({ ok: true, correct: false, message: "Incorrect guess, try again!" });
   });
 
-  // Legacy manual advance endpoint
+  // A timer and regular state polls can race. Only advance the expected reveal.
   app.post("/api/room/next", async (c) => {
-    return c.json({
-      ok: false,
-      needsSetup: false,
-      error: "Rounds advance automatically."
-    }, 400);
+    const body = await c.req.json();
+    const room = loadRoom(String(body.roomCode || "").trim().toUpperCase());
+    if (!room) return c.json({ok:false}, 404);
+    if (room.round_number === body.roundNumber) advanceIfReady(room, Date.now());
+    return c.json({ok:true, roundNumber:room.round_number});
   });
 
   // Leaderboard API
