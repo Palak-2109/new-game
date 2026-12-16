@@ -92,9 +92,9 @@
             </button>
             <div className="nav-center">
               {activeGame ? (
-                <button type="button" className="nav-link" onClick={() => onNavigate('home')}>← All games</button>
+                <button type="button" className="nav-link" onClick={() => onNavigate('home')}>← Game shelf</button>
               ) : (
-                <button type="button" className="nav-link nav-current" onClick={() => document.getElementById('games')?.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})}>Explore games</button>
+                <button type="button" className="nav-link nav-current" onClick={() => document.getElementById('games')?.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})}>Game shelf</button>
               )}
               {roomCode && activeGame && <span className="room-pill">Room {roomCode}</span>}
             </div>
@@ -201,6 +201,41 @@
     function StatsModal({ isOpen, onClose, stats }) {
       const [leaderboard, setLeaderboard] = React.useState({ topSessions: [], recentGames: [] });
       const [loading, setLoading] = React.useState(false);
+      const dialogRef = React.useRef(null);
+      const closeRef = React.useRef(null);
+      const onCloseRef = React.useRef(onClose);
+      onCloseRef.current = onClose;
+
+      React.useEffect(() => {
+        if (!isOpen) return;
+        const previousFocus = document.activeElement;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        closeRef.current?.focus({ preventScroll: true });
+        const handleKey = (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            onCloseRef.current();
+          }
+          if (event.key === 'Tab') {
+            const focusable = Array.from(dialogRef.current?.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), [tabindex="0"]') || []);
+            if (!focusable.length) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && (document.activeElement === first || !dialogRef.current?.contains(document.activeElement))) {
+              event.preventDefault(); last.focus();
+            } else if (!event.shiftKey && (document.activeElement === last || !dialogRef.current?.contains(document.activeElement))) {
+              event.preventDefault(); first.focus();
+            }
+          }
+        };
+        document.addEventListener('keydown', handleKey);
+        return () => {
+          document.body.style.overflow = previousOverflow;
+          document.removeEventListener('keydown', handleKey);
+          previousFocus?.focus?.({ preventScroll: true });
+        };
+      }, [isOpen]);
 
       React.useEffect(() => {
         if (isOpen) {
@@ -222,23 +257,24 @@
       return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-black/80 backdrop-blur-md" onClick={onClose}>
           <div
-            className="animate-modal-in relative w-full max-w-2xl rounded-3xl glass-panel-gold border border-amber-400/40 dark:border-amber-500/35 p-6 sm:p-8 text-slate-900 dark:text-slate-100 max-h-[90vh] overflow-y-auto"
+            role="dialog" aria-modal="true" aria-labelledby="scores-title" ref={dialogRef}
+            className="scores-dialog animate-modal-in relative w-full max-w-2xl rounded-3xl glass-panel-gold border border-amber-400/40 dark:border-amber-500/35 p-6 sm:p-8 text-slate-900 dark:text-slate-100 max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               onClick={onClose}
-              aria-label="Close scores"
+              aria-label="Close scores" ref={closeRef}
               className="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:border-amber-400/50 flex items-center justify-center transition-all"
             >
               ✕
             </button>
 
-            <div className="flex items-center gap-3.5 mb-6">
+            <div className="scores-header flex items-center gap-3.5 mb-6">
               <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-slate-950 font-black text-2xl shadow-lg shadow-amber-500/25">
                 🏆
               </div>
               <div>
-                <h2 className="text-2xl font-bold font-serif-cinzel text-amber-700 dark:text-amber-300">
+                <h2 id="scores-title" className="text-2xl font-bold font-serif-cinzel text-amber-700 dark:text-amber-300">
                   Who's running the night
                 </h2>
                 <p className="text-xs text-slate-600 dark:text-slate-400">Points, streaks, and the names the room will not stop talking about.</p>
@@ -277,7 +313,7 @@
                     leaderboard.topSessions.map((sess, idx) => (
                       <div
                         key={sess.session_id}
-                        className={`flex items-center justify-between p-3.5 rounded-xl border text-xs font-semibold transition-all ${
+                        className={`score-entry flex items-center justify-between p-3.5 rounded-xl border text-xs font-semibold transition-all ${
                           sess.session_id === stats?.session_id
                             ? 'bg-amber-100/90 dark:bg-amber-500/15 border-amber-400 text-amber-900 dark:text-amber-200 shadow-md shadow-amber-500/10'
                             : idx === 0
@@ -351,17 +387,16 @@
         setRevealed(false);
         setPreviewIdx((i) => (i + 1) % HERO_PREVIEW_CLUES.length);
       };
-      const showGames = () => document.getElementById('games')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
       return (
         <div className="home-shell">
           <section className="hero animate-enter" aria-labelledby="hero-title">
             <div className="hero-copy">
-              <span className="hero-kicker"><span className="live-dot"></span> THE MOVIE GAME NIGHT</span>
-              <h1 id="hero-title">Movie night.<br/><span>Game on.</span></h1>
-              <p>Think you know movies? Put your film knowledge to the test, race the clock and challenge your friends.</p>
+              <span className="hero-kicker"><span className="live-dot"></span> House party games. Zero setup drama.</span>
+              <h1 id="hero-title">The party is<br/><span>on this screen.</span></h1>
+              <p>Play solo by typing your best guess, gather the couch for pure shout-out-loud party mode, or open a live room for every living room at once.</p>
               <div className="hero-actions">
-                <button type="button" className="primary-action" onClick={showGames}><span className="play-symbol" aria-hidden="true"></span> Find your game <span aria-hidden="true">→</span></button>
-                <span className="hero-meta">Solo · Together · Online</span>
+                <button className="primary-action" onClick={() => onSelectGame('cinehint')}>Play CineHint →</button>
+                <button className="primary-action secondary-play" onClick={() => onSelectGame('vowelvanish')}>Play VowelVanish</button>
               </div>
             </div>
             <div className="hero-stage">
@@ -389,9 +424,27 @@
             </div>
           </section>
 
+          {/* LIVE MARQUEE TICKER */}
+          <div className="party-strip marquee-wrapper relative overflow-hidden rounded-2xl bg-white/80 dark:bg-slate-950/75 border border-slate-200 dark:border-white/10 py-2.5 mt-6 shadow-sm dark:shadow-none">
+            <div className="marquee-track text-xs font-semibold text-slate-700 dark:text-slate-300 tracking-wide">
+              {[0, 1].map((dup) => (
+                <div key={dup} aria-hidden={dup === 1} className="flex items-center gap-8 pr-8">
+                  <span className="flex items-center gap-2"><span className="text-amber-500 dark:text-amber-400">🎬</span> <strong>CINEHINT</strong> • 3D Flip Clues &amp; Fast Buzzers</span>
+                  <span className="text-slate-300 dark:text-slate-700">✦</span>
+                  <span className="flex items-center gap-2"><span className="text-cyan-600 dark:text-cyan-400">🔤</span> <strong>VOWELVANISH</strong> • Zero Vowels, Pure Panic</span>
+                  <span className="text-slate-300 dark:text-slate-700">✦</span>
+                  <span className="flex items-center gap-2"><span className="text-purple-600 dark:text-purple-400">🎯</span> <strong>SOLO MODE</strong> • Type Answers &amp; Beat the Clock</span>
+                  <span className="text-slate-300 dark:text-slate-700">✦</span>
+                  <span className="flex items-center gap-2"><span className="text-emerald-600 dark:text-emerald-400">🎉</span> <strong>PARTY MODE</strong> • Shout Out Loud on One Screen</span>
+                  <span className="text-slate-300 dark:text-slate-700">✦</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <section id="games" className="games-section animate-enter-1" aria-labelledby="games-title">
             <div className="section-heading">
-              <div><h2 id="games-title">Choose your game</h2><p>Two ways to prove you're a movie buff.</p></div>
+              <div><h2 id="games-title">Choose your game</h2><p>🎯 Solo typing challenge · 🎉 Couch party mode · 🌐 Live online rooms</p></div>
             </div>
             <div className="game-grid">
               <article className="launch-card launch-hint">
@@ -402,9 +455,10 @@
                   <div className="art-star" aria-hidden="true">✦</div>
                 </button>
                 <div className="launch-content">
-                  <div className="launch-title"><h3>CineHint</h3><span className="mode-pill">Solo &amp; multiplayer</span></div>
-                  <p>Follow the clues, beat the timer and flip the card to reveal the film.</p>
-                  <button type="button" className="launch-button hint-button" onClick={() => onSelectGame('cinehint')}>Play CineHint <span aria-hidden="true">→</span></button>
+                  <div className="launch-title"><h3>CineHint</h3><span className="mode-pill">Shout or type</span></div>
+                  <p><strong>Clues drop. The clock attacks.</strong><br/>A hint hits the screen and the room loses it. Beat the timer, flip the card, and walk away with the bragging rights.</p>
+                  <details><summary>Sample Clue</summary><p>"Horse head in bed, cannoli quote, Sicilian wedding..."</p><ul><li>Solo typing challenge, Party couch, or Online rooms</li><li>You pick the category, the clock, and the rounds</li><li>3D card flip &amp; confetti burst when you nail it</li></ul></details>
+                  <button type="button" className="launch-button hint-button" onClick={() => onSelectGame('cinehint')}>Jump into CineHint <span aria-hidden="true">→</span></button>
                 </div>
               </article>
               <article className="launch-card launch-vowel">
@@ -415,9 +469,10 @@
                   <div className="art-star" aria-hidden="true">✦</div>
                 </button>
                 <div className="launch-content">
-                  <div className="launch-title"><h3>VowelVanish</h3><span className="mode-pill">Solo &amp; multiplayer</span></div>
-                  <p>The vowels are gone. Decode the movie title before the clock hits zero.</p>
-                  <button type="button" className="launch-button vowel-button" onClick={() => onSelectGame('vowelvanish')}>Play VowelVanish <span aria-hidden="true">→</span></button>
+                  <div className="launch-title"><h3>VowelVanish</h3><span className="mode-pill">The vowels ran</span></div>
+                  <p><strong>Read the bones of the title</strong><br/>Every A, E, I, O, and U disappeared. Crack the consonant skeleton before the buzzer, or watch the room crack up.</p>
+                  <details><summary>Sample Puzzle</summary><p>N T R S T L L R</p><ul><li>Solo typing, Party couch, or a room full of rivals</li><li>Lightning rounds. Zero vowels. Pure panic.</li><li>First brain to crack the title owns the round</li></ul></details>
+                  <button type="button" className="launch-button vowel-button" onClick={() => onSelectGame('vowelvanish')}>Crack VowelVanish <span aria-hidden="true">→</span></button>
                 </div>
               </article>
             </div>
@@ -489,7 +544,7 @@
       let globalIdx = 0;
 
       return (
-        <div key={raw} className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 py-2 select-all">
+        <div key={raw} className="vowel-tiles flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 py-2 select-all">
           {tokens.map((ch, i) => {
             const delay = Math.min(globalIdx * 35, 500);
             globalIdx += 1;
@@ -506,7 +561,7 @@
               );
             }
             return (
-              <span key={`${i}-${ch}`} className="inline-flex items-center gap-1.5 mx-1.5">
+              <span key={`${i}-${ch}`} className="tile-word inline-flex items-center gap-1.5 mx-1.5">
                 {ch.split('').map((letter, j) => {
                   const d = Math.min((i * 4 + j) * 35, 500);
                   return (
@@ -526,22 +581,57 @@
       );
     }
 
+    function readPage() {
+      const params = new URLSearchParams(location.search);
+      const invite = (params.get('room') || '').trim().toUpperCase();
+      const game = params.get('game');
+      const view = ['cinehint','vowelvanish'].includes(game) ? game : invite ? 'cinehint' : 'home';
+      return { view, invite };
+    }
+
+    function useScreenHistory(snapshot) {
+      const screen = snapshot.roomCode ? 'room' : snapshot.gameState !== 'setup' ? 'round'
+        : snapshot.playMode === 'online' ? snapshot.onlineTab : 'setup';
+      const previous = React.useRef(screen);
+      React.useLayoutEffect(() => {
+        const changed = previous.current !== screen;
+        previous.current = screen;
+        const url = new URL(location.href);
+        if (snapshot.roomCode) url.searchParams.set('room', snapshot.roomCode);
+        else if (snapshot.playMode !== 'online') url.searchParams.delete('room');
+        const state = { ...history.state, cineScreen: snapshot };
+        if (changed) {
+          history.pushState(state, '', url);
+          window.scrollTo({top:0,behavior:'instant'});
+        } else history.replaceState(state, '', url);
+      });
+    }
+
     // --- 5. CINEHINT GAME COMPONENT ---
     function CineHintGame({ movies, session, onStatsUpdated, onBack, initialRoomCode, onRoomCodeChange }) {
-      const [playMode, setPlayMode] = React.useState(initialRoomCode ? 'online' : 'solo');
-      const [onlineTab, setOnlineTab] = React.useState(initialRoomCode ? 'join' : 'create');
-      const [selectedCategory, setSelectedCategory] = React.useState("ALL");
-      const [timerDuration, setTimerDuration] = React.useState(30);
-      const [totalRounds, setTotalRounds] = React.useState(5);
-      const [gameState, setGameState] = React.useState('setup');
-      const [currentMovieIndex, setCurrentMovieIndex] = React.useState(0);
-      const [timeLeft, setTimeLeft] = React.useState(30);
-      const [userGuess, setUserGuess] = React.useState('');
-      const [hintLevel, setHintLevel] = React.useState(1);
-      const [gameResult, setGameResult] = React.useState(null);
-      const [scoreEarned, setScoreEarned] = React.useState(0);
+      const saved = React.useRef(history.state?.cineScreen || {}).current;
+      const [playMode, setPlayMode] = React.useState(saved.playMode ?? (initialRoomCode ? 'online' : 'solo'));
+      const [onlineTab, setOnlineTab] = React.useState(saved.onlineTab ?? (initialRoomCode ? 'join' : 'create'));
+      const [selectedCategory, setSelectedCategory] = React.useState(saved.selectedCategory ?? ("ALL"));
+      const [timerDuration, setTimerDuration] = React.useState(saved.timerDuration ?? (30));
+      const [totalRounds, setTotalRounds] = React.useState(saved.totalRounds ?? (5));
+      const [gameState, setGameState] = React.useState(saved.gameState ?? ('setup'));
+      const [currentMovieIndex, setCurrentMovieIndex] = React.useState(saved.currentMovieIndex ?? (0));
+      const [timeLeft, setTimeLeft] = React.useState(saved.timeLeft ?? (30));
+      const [userGuess, setUserGuess] = React.useState(saved.userGuess ?? (''));
+      const [hintLevel, setHintLevel] = React.useState(saved.hintLevel ?? (1));
+      const [gameResult, setGameResult] = React.useState(saved.gameResult ?? (null));
+      const [scoreEarned, setScoreEarned] = React.useState(saved.scoreEarned ?? (0));
       const [soloFeedback, setSoloFeedback] = React.useState(null);
       const [wrongShake, setWrongShake] = React.useState(false);
+      const nextRoundButton = React.useRef(null);
+
+      React.useEffect(() => {
+        if (gameState === 'flipped' && playMode !== 'online') {
+          const timer = setTimeout(() => nextRoundButton.current?.focus({ preventScroll: true }), 50);
+          return () => clearTimeout(timer);
+        }
+      }, [gameState, playMode]);
 
       const [playerName, setPlayerName] = React.useState(localStorage.getItem('cineguess_player_name') || '');
       const [playerId] = React.useState(() => {
@@ -552,11 +642,14 @@
         }
         return pid;
       });
-      const [roomCode, setRoomCode] = React.useState(initialRoomCode || '');
-      const [joinCodeInput, setJoinCodeInput] = React.useState(initialRoomCode || '');
+      // An invite code is not a membership until the join request succeeds.
+      const [roomCode, setRoomCode] = React.useState(saved.roomCode || '');
+      const [joinCodeInput, setJoinCodeInput] = React.useState(saved.joinCodeInput || initialRoomCode || '');
       const [roomState, setRoomState] = React.useState(null);
       const [copiedCode, setCopiedCode] = React.useState(false);
       const [copiedLink, setCopiedLink] = React.useState(false);
+      useScreenHistory({ roomCode, joinCodeInput, playMode, onlineTab, selectedCategory, timerDuration, totalRounds, gameState, currentMovieIndex, timeLeft, userGuess, hintLevel, gameResult, scoreEarned });
+
       const [onlineFeedback, setOnlineFeedback] = React.useState(null);
 
       const isLocalMode = playMode === 'solo' || playMode === 'party';
@@ -570,7 +663,7 @@
       const currentMovie = filteredMovies[currentMovieIndex] || (window.CINE_MOVIES && window.CINE_MOVIES[0]);
 
       React.useEffect(() => {
-        if (initialRoomCode) {
+        if (initialRoomCode && !saved.gameState) {
           setPlayMode('online');
           setOnlineTab('join');
           setJoinCodeInput(initialRoomCode);
@@ -717,7 +810,7 @@
       };
 
       React.useEffect(() => {
-        if (initialRoomCode && (playerName || '').trim() && !roomCode) {
+        if (!saved.gameState && initialRoomCode && (playerName || '').trim() && !roomCode) {
           handleJoinOnlineRoom();
         }
       }, []);
@@ -820,7 +913,7 @@
             if (data.correct) {
               setOnlineFeedback(`🎉 YES. +${data.pointsGained} points. The room heard that.`);
               if (window.soundEngine) window.soundEngine.playWin();
-              if (window.confetti) window.confetti({ particleCount: 90, spread: 70 });
+              if (window.confetti) window.confetti({ disableForReducedMotion: true, particleCount: 90, spread: 70 });
               setUserGuess('');
             } else {
               setOnlineFeedback(`❌ ${data.message || 'Nope. The room is still guessing.'}`);
@@ -844,7 +937,7 @@
           setSoloFeedback(null);
           setUserGuess('');
           if (window.soundEngine) window.soundEngine.playWin();
-          if (window.confetti) window.confetti({ particleCount: 90, spread: 70 });
+          if (window.confetti) window.confetti({ disableForReducedMotion: true, particleCount: 90, spread: 70 });
           submitResultToBackend(pts, true);
         } else {
           if (window.soundEngine) window.soundEngine.playBuzzer();
@@ -931,7 +1024,7 @@
               onClick={onBack}
               className="px-3.5 py-2 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-amber-400/50 text-xs font-semibold flex items-center gap-2 transition-all hover:-translate-x-0.5 shadow-sm"
             >
-              <span>← All games</span>
+              <span>← Back to the shelf</span>
             </button>
 
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-slate-900/90 border border-amber-300 dark:border-amber-400/30 text-amber-700 dark:text-amber-300 font-bold text-xs shadow-sm">
@@ -949,10 +1042,10 @@
                   🎬
                 </div>
                 <h2 className="text-3xl font-black font-serif-cinzel text-amber-700 dark:text-amber-300 mb-1">
-                  CineHint
+                  CineHint is live
                 </h2>
                 <p className="text-xs text-slate-600 dark:text-slate-300">
-                  Choose your mode, category and time limit.
+                  Hints land. Clocks tick. Pick Solo to type your answer, or Party to shout on the couch.
                 </p>
               </div>
 
@@ -1309,7 +1402,7 @@
             <div className="w-full space-y-6 animate-enter">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className={`md:col-span-2 rounded-3xl card-face-gold p-6 sm:p-8 text-slate-900 dark:text-slate-100 transition-all ${roomState.room.status === 'playing' && roomState.room.timeLeft <= 5 ? 'timer-urgent-card' : ''}`}>
-                  <div className="flex items-center justify-between mb-4">
+                  <div className="round-top flex items-center justify-between mb-4">
                     <span className="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-400/35 text-xs font-bold">
                       Round {roomState.room.roundNumber || 1} / {roomState.room.totalRounds || totalRounds} • {activeOnlineMovie.category}
                     </span>
@@ -1376,7 +1469,7 @@
                       <p className="text-xs text-slate-600 dark:text-slate-400">Directed by {activeOnlineMovie.director}</p>
                     </div>
                   ) : (
-                    <form onSubmit={handleOnlineSubmitGuess} className="flex gap-2 mb-4">
+                    <form onSubmit={handleOnlineSubmitGuess} className="online-guess flex gap-2 mb-4">
                       <input
                         type="text"
                         value={userGuess}
@@ -1498,9 +1591,9 @@
           {/* SOLO & PARTY LOCAL GAMEPLAY VIEW */}
           {isLocalMode && (gameState === 'playing' || gameState === 'flipped') && (
             <div className="perspective-1000 w-full mb-6 animate-enter">
-              <div className={`relative w-full rounded-3xl transform-style-3d ${gameState === 'flipped' ? 'rotate-y-180' : ''}`}>
-                <div className={`w-full rounded-3xl card-face-gold p-6 sm:p-8 text-slate-900 dark:text-slate-100 backface-hidden transition-all ${gameState === 'playing' && timeLeft <= 5 ? 'timer-urgent-card' : ''}`}>
-                  <div className="flex items-center justify-between mb-5">
+              <div className={`game-flip-card relative w-full rounded-3xl transform-style-3d ${gameState === 'flipped' ? 'rotate-y-180' : ''}`}>
+                <div aria-hidden={gameState === 'flipped'} inert={gameState === 'flipped' ? "" : undefined} className={`game-flip-front w-full rounded-3xl card-face-gold p-6 sm:p-8 text-slate-900 dark:text-slate-100 backface-hidden transition-all ${gameState === 'playing' && timeLeft <= 5 ? 'timer-urgent-card' : ''}`}>
+                  <div className="round-top flex items-center justify-between mb-5">
                     <span className="px-3.5 py-1 rounded-full bg-amber-100 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-400/35 text-xs font-bold">
                       {currentMovie.category}
                     </span>
@@ -1608,7 +1701,7 @@
                   <AdBanner type="reward" onAdWatched={handleAddRewardTime} />
                 </div>
 
-                <div className="absolute inset-0 w-full rounded-3xl card-face-gold p-6 sm:p-8 text-slate-900 dark:text-slate-100 rotate-y-180 backface-hidden overflow-y-auto flex flex-col justify-center">
+                <div aria-hidden={gameState !== 'flipped'} inert={gameState !== 'flipped' ? "" : undefined} className="game-flip-back absolute inset-0 w-full rounded-3xl card-face-gold p-6 sm:p-8 text-slate-900 dark:text-slate-100 rotate-y-180 backface-hidden overflow-y-auto flex flex-col justify-center">
                   <div className="text-center mb-6">
                     {gameResult === 'win' && (
                       <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-400/40 text-xs font-extrabold mb-3">
@@ -1648,6 +1741,7 @@
                   <button
                     type="button"
                     onClick={handleNextMovie}
+                    ref={nextRoundButton}
                     className="btn-shine w-full py-4 rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/25 hover:brightness-110 transition-all active:scale-95"
                   >
                     Next one. No mercy. ➔
@@ -1662,18 +1756,19 @@
 
     // --- 6. VOWELVANISH GAME COMPONENT ---
     function VowelVanishGame({ movies, session, onStatsUpdated, onBack, initialRoomCode, onRoomCodeChange }) {
-      const [playMode, setPlayMode] = React.useState(initialRoomCode ? 'online' : 'couch');
-      const [onlineTab, setOnlineTab] = React.useState(initialRoomCode ? 'join' : 'create');
-      const [timerDuration, setTimerDuration] = React.useState(20);
-      const [selectedCategory, setSelectedCategory] = React.useState("ALL");
-      const [totalRounds, setTotalRounds] = React.useState(5);
-      const [gameState, setGameState] = React.useState('setup');
-      const [currentMovieIndex, setCurrentMovieIndex] = React.useState(0);
-      const [timeLeft, setTimeLeft] = React.useState(20);
-      const [userGuess, setUserGuess] = React.useState('');
-      const [score, setScore] = React.useState(0);
-      const [resultStatus, setResultStatus] = React.useState(null);
-      const [feedbackMessage, setFeedbackMessage] = React.useState('');
+      const saved = React.useRef(history.state?.cineScreen || {}).current;
+      const [playMode, setPlayMode] = React.useState(saved.playMode ?? (initialRoomCode ? 'online' : 'couch'));
+      const [onlineTab, setOnlineTab] = React.useState(saved.onlineTab ?? (initialRoomCode ? 'join' : 'create'));
+      const [timerDuration, setTimerDuration] = React.useState(saved.timerDuration ?? (20));
+      const [selectedCategory, setSelectedCategory] = React.useState(saved.selectedCategory ?? ("ALL"));
+      const [totalRounds, setTotalRounds] = React.useState(saved.totalRounds ?? (5));
+      const [gameState, setGameState] = React.useState(saved.gameState ?? ('setup'));
+      const [currentMovieIndex, setCurrentMovieIndex] = React.useState(saved.currentMovieIndex ?? (0));
+      const [timeLeft, setTimeLeft] = React.useState(saved.timeLeft ?? (20));
+      const [userGuess, setUserGuess] = React.useState(saved.userGuess ?? (''));
+      const [score, setScore] = React.useState(saved.score ?? (0));
+      const [resultStatus, setResultStatus] = React.useState(saved.resultStatus ?? (null));
+      const [feedbackMessage, setFeedbackMessage] = React.useState(saved.feedbackMessage ?? (''));
 
       const [playerName, setPlayerName] = React.useState(localStorage.getItem('cineguess_player_name') || '');
       const [playerId] = React.useState(() => {
@@ -1684,11 +1779,14 @@
         }
         return pid;
       });
-      const [roomCode, setRoomCode] = React.useState(initialRoomCode || '');
-      const [joinCodeInput, setJoinCodeInput] = React.useState(initialRoomCode || '');
+      // An invite code is not a membership until the join request succeeds.
+      const [roomCode, setRoomCode] = React.useState(saved.roomCode || '');
+      const [joinCodeInput, setJoinCodeInput] = React.useState(saved.joinCodeInput || initialRoomCode || '');
       const [roomState, setRoomState] = React.useState(null);
       const [copiedCode, setCopiedCode] = React.useState(false);
       const [copiedLink, setCopiedLink] = React.useState(false);
+      useScreenHistory({ roomCode, joinCodeInput, playMode, onlineTab, selectedCategory, timerDuration, totalRounds, gameState, currentMovieIndex, timeLeft, userGuess, resultStatus, score, feedbackMessage });
+
 
       const movieList = movies && movies.length > 0 ? movies : (window.CINE_MOVIES || []);
       const filteredMovies = selectedCategory === "ALL"
@@ -1697,7 +1795,7 @@
       const currentMovie = filteredMovies[currentMovieIndex] || filteredMovies[0];
 
       React.useEffect(() => {
-        if (initialRoomCode) {
+        if (initialRoomCode && !saved.gameState) {
           setPlayMode('online');
           setOnlineTab('join');
           setJoinCodeInput(initialRoomCode);
@@ -1846,7 +1944,7 @@
       };
 
       React.useEffect(() => {
-        if (initialRoomCode && (playerName || '').trim() && !roomCode) {
+        if (!saved.gameState && initialRoomCode && (playerName || '').trim() && !roomCode) {
           handleJoinOnlineRoom();
         }
       }, []);
@@ -1979,6 +2077,7 @@
       const handleOnlineGuessSubmit = async (e) => {
         e.preventDefault();
         if (!userGuess.trim() || !roomCode) return;
+        setFeedbackMessage('');
 
         try {
           const res = await fetch('./api/room/guess', {
@@ -2000,14 +2099,17 @@
               setScore(data.pointsGained || 100);
               setFeedbackMessage(`🎉 You cracked it! +${data.pointsGained} PTS`);
               if (window.soundEngine) window.soundEngine.playWin();
-              if (window.confetti) window.confetti({ particleCount: 80, spread: 70 });
+              if (window.confetti) window.confetti({ disableForReducedMotion: true, particleCount: 80, spread: 70 });
             } else {
               if (window.soundEngine) window.soundEngine.playBuzzer();
-              alert("❌ Not it. Those consonants are laughing at you.");
+              setFeedbackMessage("Not quite! Try another title.");
             }
+          } else {
+            setFeedbackMessage(data.error || "The round has changed. Try again.");
           }
         } catch (err) {
           console.warn("Guess error", err);
+          setFeedbackMessage("Connection interrupted. Try again.");
         }
       };
 
@@ -2045,7 +2147,7 @@
               onClick={onBack}
               className="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-cyan-400/40 text-xs font-semibold flex items-center gap-2 transition-all hover:-translate-x-0.5"
             >
-              <span>← All games</span>
+              <span>← Back to the shelf</span>
             </button>
 
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900/90 border border-cyan-400/30 text-cyan-800 dark:text-cyan-300 font-bold text-xs shadow-sm">
@@ -2063,10 +2165,10 @@
                   🔤
                 </div>
                 <h2 className="text-3xl font-black font-serif-cinzel text-cyan-800 dark:text-cyan-300 mb-1">
-                  VowelVanish
+                  The vowels just left
                 </h2>
                 <p className="text-xs text-slate-700 dark:text-slate-300">
-                  Rebuild the movie title before the timer runs out.
+                  A, E, I, O, U packed their bags. Rebuild the title before the buzzer.
                 </p>
               </div>
 
@@ -2401,7 +2503,7 @@
           {/* ACTIVE GAMEPLAY CARD */}
           {(gameState === 'playing' || gameState === 'finished') && (
             <div className={`animate-enter w-full max-w-2xl mx-auto rounded-3xl card-face-cyan p-6 sm:p-8 text-slate-900 dark:text-slate-100 shadow-2xl space-y-5 transition-all ${gameState === 'playing' && timeLeft <= 4 ? 'timer-urgent-card' : ''}`}>
-              <div className="flex items-center justify-between">
+              <div className="round-top flex items-center justify-between">
                 <span className="px-3.5 py-1 rounded-full bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-400/35 text-xs font-bold">
                   {playMode === 'online' && roomState?.room?.roundNumber
                     ? `Round ${roomState.room.roundNumber}/${roomState.room.totalRounds} • `
@@ -2446,11 +2548,17 @@
                       🎴 Show them the title ➔
                     </button>
                   ) : (
-                    <form onSubmit={handleOnlineGuessSubmit} className="flex gap-2">
+                    <div className="space-y-3">
+                    {feedbackMessage && (
+                      <div role="status" className="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-300 dark:border-rose-400/40 text-rose-700 dark:text-rose-300 font-bold text-xs text-center">
+                        {feedbackMessage}
+                      </div>
+                    )}
+                    <form onSubmit={handleOnlineGuessSubmit} className="online-guess flex gap-2">
                       <input
                         type="text"
                         value={userGuess}
-                        onChange={(e) => setUserGuess(e.target.value)}
+                        onChange={(e) => { setUserGuess(e.target.value); if (feedbackMessage) setFeedbackMessage(''); }}
                         placeholder="Spell the whole title"
                         className="flex-1 px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-400 font-semibold uppercase transition-colors"
                       />
@@ -2461,6 +2569,7 @@
                         Lock it in
                       </button>
                     </form>
+                    </div>
                   )}
                 </div>
               )}
@@ -2476,7 +2585,7 @@
                   <div>
                     <span className="text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-widest block mb-1">The title was</span>
                     <h3 className="text-3xl font-black font-serif-cinzel text-cyan-800 dark:text-cyan-300">
-                      {activeMovieObj?.title} ({activeMovieObj?.year})
+                      {activeMovieObj?.title ? `${activeMovieObj.title} (${activeMovieObj.year})` : "Revealing title…"}
                     </h3>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                       Directed by {activeMovieObj?.director}
@@ -2596,7 +2705,8 @@
 
     // --- 7. MAIN APP ROOT ---
     function App() {
-      const [activeView, setActiveView] = React.useState('home');
+      const [activeView, setActiveView] = React.useState(() => readPage().view);
+      const [pageKey, refreshPage] = React.useReducer(n => n + 1, 0);
       const [theme, setTheme] = React.useState(() => document.documentElement.classList.contains('dark') ? 'dark' : 'light');
       React.useEffect(() => {
         document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -2607,16 +2717,17 @@
       const [movies, setMovies] = React.useState(window.CINE_MOVIES || []);
       const [session, setSession] = React.useState({ total_score: 0, current_streak: 0, games_played: 0, best_streak: 0 });
       const [isStatsOpen, setIsStatsOpen] = React.useState(false);
-      const [initialRoomCode, setInitialRoomCode] = React.useState('');
-
+      const [initialRoomCode, setInitialRoomCode] = React.useState(() => readPage().invite);
       React.useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        const roomParam = params.get('room');
-        const gameParam = params.get('game');
-        if (roomParam) {
-          setInitialRoomCode(roomParam.toUpperCase());
-          setActiveView(gameParam === 'vowelvanish' ? 'vowelvanish' : 'cinehint');
-        }
+        const restore = () => {
+          const page = readPage();
+          setIsStatsOpen(false);
+          setInitialRoomCode(page.invite);
+          setActiveView(page.view);
+          refreshPage();
+        };
+        window.addEventListener('popstate', restore);
+        return () => window.removeEventListener('popstate', restore);
       }, []);
 
       const initSession = React.useCallback(() => {
@@ -2650,12 +2761,13 @@
       }, [initSession]);
 
       const handleNavigate = (view) => {
-        if (view === 'home') {
-          setInitialRoomCode('');
-          if (window.location.search) {
-            window.history.pushState({}, '', window.location.pathname);
-          }
-        }
+        if (view === activeView) return;
+        const url = new URL(location.href);
+        url.searchParams.delete('room');
+        if (view === 'home') url.searchParams.delete('game');
+        else url.searchParams.set('game', view);
+        history.pushState({}, '', url);
+        setInitialRoomCode('');
         setActiveView(view);
         window.scrollTo({ top: 0, behavior: 'instant' });
       };
@@ -2681,7 +2793,7 @@
               onToggleTheme={toggleTheme}
             />
 
-            <main className={activeView === 'home' ? 'home-view' : 'game-view game-view-' + activeView}>
+            <main key={pageKey} className={activeView === 'home' ? 'home-view' : 'game-view game-view-' + activeView}>
               {activeView === 'home' && (
                 <GameCardSelector
                   onSelectGame={handleNavigate}
@@ -2718,7 +2830,7 @@
           />
 
           <footer className="site-footer">
-            <div className="footer-inner"><span className="footer-brand">CineGuess</span><span>Movie party games, wherever you play.</span></div>
+            <div className="footer-inner"><span className="footer-brand">CineGuess</span><span>House party games, ready when you are</span><span>pass the couch ✦ open a room ✦ keep the score</span></div>
           </footer>
         </div>
       );

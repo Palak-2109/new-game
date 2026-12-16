@@ -11,7 +11,7 @@ npm install
 npx wrangler dev
 ```
 
-Open the URL Wrangler prints (normally http://localhost:8787). The existing Cloudflare Workers and Durable Object configuration is unchanged.
+Open the URL Wrangler prints (normally http://localhost:8787). Alternatively, double-click `start-local.cmd` in the extracted project folder on Windows. It installs the existing npm dependencies and starts Wrangler on port 8787; keep the terminal open while you test. The existing Cloudflare Workers and Durable Object configuration is unchanged.
 
 ## What changed
 
@@ -21,12 +21,20 @@ Open the URL Wrangler prints (normally http://localhost:8787). The existing Clou
 
 The original API, movie database, scoring rules, countdowns, room flows, audio engine, and Cloudflare configuration were retained. The default is dark mode; either theme stays selected across page loads. The interface uses the existing Plus Jakarta Sans font with standard sans-serif fallbacks.
 
+## QA follow-up
+
+- Fixed invite links in both games so guests must successfully join before the lobby opens.
+- Fixed mobile clue reveal card height, letter tile spacing, online guess controls, score-dialog layout and keyboard focus.
+- Converted incorrect VowelVanish guesses to inline feedback instead of a blocking alert. Confetti respects reduced-motion preferences.
+- Removed pasted Markdown from two inactive legacy JSX files; all JSX files now compile.
+
 ## Validation
 
-- Compiled the live JSX through Babel with no syntax errors.
-- Tested the homepage, preview clue reveal and next clue, game navigation, theme switching and persistence, CineHint solo start and score modal, VowelVanish round/reveal, and online join controls in headless Chromium.
-- Checked light and dark layouts and 390px/320px mobile widths; no horizontal page overflow or JavaScript page errors.
-- Browser tests used simulated API responses and a local static server; live multiplayer, Durable Object storage, and deployment were not tested.
-- Verified the original backend, movie data and audio source files are byte-for-byte unchanged.
+- Compiled the live JSX and all legacy JSX files through Babel with no syntax errors.
+- Checked the actual Plus Jakarta Sans font and fallback font, both themes, and layout widths 1440px, 768px, 390px, and 320px.
+- Ran the full local Wrangler Cloudflare Worker and Durable Object backend. Tested homepage and preview, theme persistence, CineHint solo start/incorrect guess/hint/correct guess/saved score, CineHint party reveal, VowelVanish couch reveal, and both games' multiplayer room creation, invite-link join from a separate browser session, round start, wrong and correct guesses, and result display.
+- All final browser checks passed with no JavaScript page errors or horizontal page overflow. CDN scripts and fonts were served from downloaded copies for reliable test execution.
+- The backend, movie data and audio source are byte-for-byte unchanged. Deployment and production multiplayer have not been tested.
+- The Windows launcher was reviewed but not executed on Windows in this Linux workspace.
 
-No node_modules, Git history or OS metadata are included in the archive.
+No node_modules, local database state, Git history or OS metadata are included in the archive.

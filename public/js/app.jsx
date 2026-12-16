@@ -147,11 +147,3 @@ window.AppRoot = function AppRoot() {
     </div>
   );
 };
-```[cite: 4]
-
-### What This Ensures in `app.jsx`
-* **No Join Room on Home:** Selecting a game on the home page only switches `activeView` to that game, where **Play Online** presents the **Create Room** and **Join Room** options[cite: 4, 5].
-* **Shared Link Support:** If someone opens `?game=cinehint&room=ABCDE` (or `?room=ABCDE`), `initialRoomCode` is passed directly to the game so it can prompt for their name and enter that room's lobby[cite: 4, 5].
-* **Clean Exit:** Navigating back to Home clears `initialRoomCode` and strips `?game=...&room=...` from the browser URL so stale room codes don't linger[cite: 4].
-
-Would you like the updated `CineHintGame.jsx` code next to implement the name prompt, lobby player list, invite link, and host Start button?

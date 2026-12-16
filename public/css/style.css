@@ -909,3 +909,60 @@ html.dark .game-view-vowelvanish { --game-wash: #233c40; --game-border: #4b7774;
   .game-view .setup-header h2 { font-size: 24px; }
   .game-view .setup-header p { font-size: 12px; }
 }
+
+/* QA pass: keep the visible card sized to its content and narrow screens readable. */
+.game-view .setup-panel .setup-header { margin-top: 0 !important; }
+.game-flip-card.rotate-y-180 .game-flip-front { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.game-flip-card.rotate-y-180 .game-flip-back { position: relative; inset: auto; min-height: 320px; overflow: visible; }
+.game-flip-card:not(.rotate-y-180) .game-flip-back { pointer-events: none; }
+.round-top { gap: 10px; }
+.round-top > div:last-child { flex-shrink: 0; }
+.round-top > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.scores-dialog { overscroll-behavior: contain; }
+.scores-header { padding-right: 32px; }
+.scores-header > div:first-child { flex: 0 0 48px; }
+.score-entry > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.score-entry > div:last-child { flex-shrink: 0; }
+.tile-word { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+@media (max-width: 480px) {
+  .scores-header { gap: 10px; padding-right: 27px; align-items: center; }
+  .scores-header > div:first-child { flex: 0 0 35px; width: 35px; height: 40px; font-size: 19px; }
+  .scores-header h2 { font-size: 19px; line-height: 1.3; }
+  .score-entry { gap: 8px; padding: 10px; align-items: center; }
+  .score-entry > div:first-child { gap: 6px; }
+  .score-entry > div:first-child > span:first-child { flex: 0 0 20px; }
+  .score-entry > div:last-child { flex-direction: column; gap: 3px; align-items: flex-end; }
+  .score-entry > div:last-child > span { white-space: nowrap; }
+  .game-flip-card.rotate-y-180 .game-flip-back { min-height: 0; padding: 24px; }
+  .game-flip-card.rotate-y-180 .game-flip-front { visibility: hidden; }
+  .online-guess { flex-direction: column; }
+  .online-guess > button { width: 100%; }
+}
+@media (max-width: 355px) {
+  .round-top { gap: 6px; }
+  .round-top > div:last-child { font-size: 15px; padding: 7px 9px; }
+  .vowel-tiles > span:not(.tile-word), .vowel-tiles .tile-word > span { min-width: 30px; width: 30px; height: 42px; padding: 0 3px; font-size: 20px; border-radius: 9px; }
+  .vowel-tiles { gap: 4px; }
+  .vowel-tiles .tile-word { gap: 4px; margin: 0 3px; }
+}
+
+/* A little breathing room in the display typography with the actual web font. */
+.hero h1 { letter-spacing: -.055em; }
+.section-heading h2 { letter-spacing: -.04em; }
+.brand { letter-spacing: -.045em; }
+@media (max-width: 355px) {
+  .hero h1 { font-size: 38px; letter-spacing: -.045em; }
+}
+.hero #hero-title {font-size:clamp(36px,4.55vw,64px);line-height:1.08}
+.hero-kicker {text-transform:uppercase;letter-spacing:.085em}
+.hero-actions .secondary-play {background:#e3d8ff;box-shadow:0 6px 0 #a998cd}
+.launch-card,.launch-content {display:flex;flex-direction:column}
+.launch-content {flex:1}
+.launch-content details {margin:auto 0 16px;font-size:13px;color:var(--site-secondary)}
+.launch-content summary {cursor:pointer;font-weight:700;color:var(--text-main)}
+.launch-content ul {list-style:disc;padding-left:18px;line-height:1.65}
+.launch-content strong {color:var(--text-main);line-height:2}
+@media(max-width:640px){.hero #hero-title {font-size:clamp(34px,10vw,54px)}.hero-actions .primary-action{font-size:12px;padding:11px 9px}.hero-actions{gap:10px}.hero-copy{padding-bottom:13px}.hero-kicker{font-size:10px}.section-heading p{line-height:1.9}}
+
+.party-strip .marquee-track {white-space:nowrap}
+.footer-inner {flex-wrap:wrap}
