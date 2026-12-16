@@ -45,23 +45,6 @@ window.Navbar = function Navbar({ activeGame, onNavigate, onOpenStats, stats }) 
             </button>
           )}
 
-          {/* User Score Badge */}
-          <div 
-            onClick={onOpenStats}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-amber-500/40 cursor-pointer transition text-xs sm:text-sm"
-            title="View Stats & Leaderboard"
-          >
-            <div className="flex items-center gap-1.5 text-amber-400 font-bold">
-              <span>⭐</span>
-              <span>{stats.total_score || 0} pts</span>
-            </div>
-            <div className="h-4 w-[1px] bg-slate-800 hidden sm:block"></div>
-            <div className="hidden sm:flex items-center gap-1 text-slate-400">
-              <span>🔥</span>
-              <span>{stats.current_streak || 0} streak</span>
-            </div>
-          </div>
-
           {/* Mute Button */}
           <button
             onClick={toggleSound}
@@ -72,6 +55,7 @@ window.Navbar = function Navbar({ activeGame, onNavigate, onOpenStats, stats }) 
           </button>
 
           {/* Leaderboard & Stats Trigger */}
+          {activeGame && (
           <button
             onClick={onOpenStats}
             className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold text-xs sm:text-sm shadow-md shadow-amber-500/20 hover:brightness-110 active:scale-95 transition flex items-center gap-1.5"
@@ -79,6 +63,7 @@ window.Navbar = function Navbar({ activeGame, onNavigate, onOpenStats, stats }) 
             <span>🏆</span>
             <span className="hidden sm:inline">Stats</span>
           </button>
+          )}
         </div>
       </div>
     </header>
