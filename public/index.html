@@ -1712,7 +1712,7 @@
     // --- 6. VOWELVANISH GAME COMPONENT ---
     function VowelVanishGame({ movies, session, onStatsUpdated, onBack, initialRoomCode, onRoomCodeChange }) {
       const saved = React.useRef(history.state?.cineScreen || {}).current;
-      const [playMode, setPlayMode] = React.useState(saved.playMode ?? (initialRoomCode ? 'online' : 'couch'));
+      const [playMode, setPlayMode] = React.useState(saved.playMode === 'couch' ? 'party' : saved.playMode ?? (initialRoomCode ? 'online' : 'solo'));
       const [onlineTab, setOnlineTab] = React.useState(saved.onlineTab ?? (initialRoomCode ? 'join' : 'create'));
       const [timerDuration, setTimerDuration] = React.useState(saved.timerDuration ?? (20));
       const [selectedCategory, setSelectedCategory] = React.useState(saved.selectedCategory ?? ("ALL"));
@@ -1759,24 +1759,17 @@
       }, [initialRoomCode]);
 
       React.useEffect(() => {
-        let interval = null;
-        if (playMode === 'couch' && gameState === 'playing') {
-          interval = setInterval(() => {
-            setTimeLeft((prev) => {
-              if (prev <= 1) {
-                clearInterval(interval);
-                handleTimeOut();
-                return 0;
-              }
-              if (window.soundEngine && prev <= 5) {
-                window.soundEngine.playTick();
-              }
-              return prev - 1;
-            });
-          }, 1000);
+        if (playMode === 'online' || gameState !== 'playing') return;
+        if (timeLeft <= 0) {
+          handleTimeOut();
+          return;
         }
-        return () => clearInterval(interval);
-      }, [gameState, playMode]);
+        const tick = setTimeout(() => {
+          if (window.soundEngine && timeLeft <= 5) window.soundEngine.playTick();
+          setTimeLeft(timeLeft - 1);
+        }, 1000);
+        return () => clearTimeout(tick);
+      }, [gameState, playMode, currentMovieIndex, timeLeft]);
 
       React.useEffect(() => {
         let pollInterval = null;
@@ -1809,6 +1802,7 @@
                       setFeedbackMessage(`🏆 ${data.room.winnerName} cracked it first!`);
                     } else {
                       setResultStatus('timeout');
+        setFeedbackMessage("Time’s up!");
                       setFeedbackMessage("⏰ Time's gone. Here comes the title.");
                     }
                   } else if (data.room.status === 'playing') {
@@ -2024,6 +2018,7 @@
       const handleTimeOut = () => {
         setGameState('finished');
         setResultStatus('timeout');
+        setFeedbackMessage("Time’s up!");
         setScore(0);
         if (window.soundEngine) window.soundEngine.playBuzzer();
         submitResultToBackend(0, false);
@@ -2033,9 +2028,30 @@
         if (gameState !== 'playing') return;
         setGameState('finished');
         setResultStatus('revealed');
-        setScore(10);
+        const points = playMode === 'party' ? 10 : 0;
+        setScore(points);
+        setFeedbackMessage(points ? '+10 PTS' : 'Answer revealed · 0 PTS');
         if (window.soundEngine) window.soundEngine.playFlip();
-        submitResultToBackend(10, false);
+        submitResultToBackend(points, false);
+      };
+
+      const handleSoloSubmitGuess = (e) => {
+        e.preventDefault();
+        if (gameState !== 'playing' || !userGuess.trim() || timeLeft <= 0) return;
+        if (!isGuessCorrect(userGuess, currentMovie.title)) {
+          setFeedbackMessage('Not quite! Try another title.');
+          if (window.soundEngine) window.soundEngine.playBuzzer();
+          return;
+        }
+        const points = calculateSoloScore(timeLeft);
+        setScore(points);
+        setGameState('finished');
+        setResultStatus('win');
+        setUserGuess('');
+        setFeedbackMessage(`🎉 You cracked it! +${points} PTS`);
+        if (window.soundEngine) window.soundEngine.playWin();
+        if (window.confetti) window.confetti({ disableForReducedMotion: true, particleCount: 80, spread: 70 });
+        submitResultToBackend(points, true);
       };
 
       const handleOnlineGuessSubmit = async (e) => {
@@ -2117,7 +2133,7 @@
 
             <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900/90 border border-cyan-400/30 text-cyan-800 dark:text-cyan-300 font-bold text-xs shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-              {playMode === 'couch' ? '🎮 Solo & Party' : (roomCode ? `🌐 Room: ${roomCode}` : '🌐 Play Online')}
+              {playMode === 'solo' ? '🎯 Solo Mode' : playMode === 'party' ? '🎉 Party Mode' : (roomCode ? `🌐 Room: ${roomCode}` : '🌐 Play Online')}
             </span>
           </div>
 
@@ -2141,38 +2157,52 @@
                 <label className="block text-xs font-bold text-cyan-800 dark:text-cyan-300 uppercase tracking-wider mb-2.5">
                   How are you playing?
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <button
                     type="button"
-                    onClick={() => setPlayMode('couch')}
-                    aria-pressed={playMode === 'couch'}
-                    className={`p-4 rounded-xl border text-left transition-all ${
-                      playMode === 'couch'
-                        ? 'bg-cyan-500/20 border-cyan-400 text-slate-900 dark:text-white shadow-lg shadow-cyan-500/10 scale-[1.01]'
-                        : 'bg-white dark:bg-slate-900/80 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:border-slate-400 dark:hover:border-white/25 hover:text-slate-800 dark:hover:text-slate-200'
+                    onClick={() => setPlayMode('solo')}
+                    aria-pressed={playMode === 'solo'}
+                    className={`p-3.5 rounded-xl border text-left transition-all ${
+                      playMode === 'solo'
+                        ? 'bg-cyan-100 dark:bg-cyan-500/20 border-cyan-500 dark:border-cyan-400 text-slate-950 dark:text-white shadow-md shadow-cyan-500/15 scale-[1.01]'
+                        : 'bg-white dark:bg-slate-900/80 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:border-cyan-300 dark:hover:border-white/25'
                     }`}
                   >
-                    <div className="text-base font-bold mb-1">🎮 Solo & Party</div>
-                    <div className="text-[11px] text-slate-700 dark:text-slate-300">Warm up alone, or pass one screen and let the couch go loud.</div>
+                    <div className="text-sm font-bold mb-1">🎯 Solo Mode</div>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-300">Type your answer before the timer runs out.</div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setPlayMode('party')}
+                    aria-pressed={playMode === 'party'}
+                    className={`p-3.5 rounded-xl border text-left transition-all ${
+                      playMode === 'party'
+                        ? 'bg-cyan-100 dark:bg-cyan-500/20 border-cyan-500 dark:border-cyan-400 text-slate-950 dark:text-white shadow-md shadow-cyan-500/15 scale-[1.01]'
+                        : 'bg-white dark:bg-slate-900/80 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:border-cyan-300 dark:hover:border-white/25'
+                    }`}
+                  >
+                    <div className="text-sm font-bold mb-1">🎉 Party Mode</div>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-300">Pass one screen, shout answers loud. No typing!</div>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setPlayMode('online')}
                     aria-pressed={playMode === 'online'}
-                    className={`p-4 rounded-xl border text-left transition-all ${
+                    className={`p-3.5 rounded-xl border text-left transition-all ${
                       playMode === 'online'
-                        ? 'bg-cyan-500/20 border-cyan-400 text-slate-900 dark:text-white shadow-lg shadow-cyan-500/10 scale-[1.01]'
-                        : 'bg-white dark:bg-slate-900/80 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:border-slate-400 dark:hover:border-white/25 hover:text-slate-800 dark:hover:text-slate-200'
+                        ? 'bg-purple-100 dark:bg-purple-500/20 border-purple-500 dark:border-purple-400 text-slate-950 dark:text-white shadow-md shadow-purple-500/15 scale-[1.01]'
+                        : 'bg-white dark:bg-slate-900/80 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:border-purple-300 dark:hover:border-white/25'
                     }`}
                   >
-                    <div className="text-base font-bold mb-1">🌐 Play Online</div>
-                    <div className="text-[11px] text-slate-700 dark:text-slate-300">Open a room, drop the code in the group chat, then start when everyone’s ready.</div>
+                    <div className="text-sm font-bold mb-1">🌐 Play Online</div>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-300">Open a room &amp; race friends from their screens.</div>
                   </button>
                 </div>
               </div>
 
-              {playMode === 'couch' && (
+              {playMode !== 'online' && (
                 <div className="space-y-6 animate-enter">
                   <div>
                     <label className="block text-xs font-bold text-cyan-800 dark:text-cyan-300 uppercase tracking-wider mb-2">
@@ -2462,7 +2492,7 @@
 
               {gameState === 'playing' && (
                 <div>
-                  {playMode === 'couch' ? (
+                  {playMode === 'party' ? (
                     <button
                       type="button"
                       onClick={handleRevealClick}
@@ -2477,7 +2507,7 @@
                         {feedbackMessage}
                       </div>
                     )}
-                    <form onSubmit={handleOnlineGuessSubmit} className="online-guess flex gap-2">
+                    <form onSubmit={playMode === 'solo' ? handleSoloSubmitGuess : handleOnlineGuessSubmit} className="online-guess flex gap-2">
                       <input
                         type="text"
                         value={userGuess}
@@ -2492,6 +2522,24 @@
                         Lock it in
                       </button>
                     </form>
+                    {playMode === 'solo' && (
+                      <div className="flex gap-3">
+                        <button
+                          type="button"
+                          onClick={handleRevealClick}
+                          className="flex-1 py-2.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 font-bold text-xs transition-all active:scale-95"
+                        >
+                          🎴 Give up &amp; reveal
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleNextMovie}
+                          className="flex-1 py-2.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-cyan-50 dark:hover:bg-slate-800 border border-cyan-300 dark:border-cyan-400/40 text-cyan-700 dark:text-cyan-300 font-bold text-xs transition-all active:scale-95"
+                        >
+                          Skip to next ➔
+                        </button>
+                      </div>
+                    )}
                     </div>
                   )}
                 </div>
