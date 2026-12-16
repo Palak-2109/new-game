@@ -146,7 +146,7 @@ function createGameApp(getStorageSql?: () => any) {
     if (!getStorageSql) return;
     try {
       getStorageSql().exec(
-        `UPDATE rooms SET category = ?, timer_duration = ?, current_movie_index = ?, movie_ids_json = ?, status = ?, round_started_at = ?, winner_name = ?, total_rounds = ?, round_number = ? WHERE code = ?`,
+        `UPDATE rooms SET category = ?, timer_duration = ?, current_movie_index = ?, movie_ids_json = ?, status = ?, round_started_at = ?, winner_name = ?, total_rounds = ?, round_number = ?, next_at = ? WHERE code = ?`,
         room.category || "ALL",
         room.timer_duration || 30,
         room.current_movie_index || 0,
@@ -156,6 +156,7 @@ function createGameApp(getStorageSql?: () => any) {
         room.winner_name ?? null,
         room.total_rounds || 5,
         room.round_number || 0,
+        room.next_at ?? null,
         code
       );
     } catch (err) {
@@ -432,11 +433,8 @@ function createGameApp(getStorageSql?: () => any) {
     if (body.playerId && room.host_id && body.playerId !== room.host_id) {
       return c.json({ ok: false, error: "Only the host can start the round." }, 403);
     }
-    if (room.status === "playing") {
-      return c.json({ ok: false, error: "A round is already in progress." }, 400);
-    }
-    if (room.status === "revealed" && room.round_number >= room.total_rounds) {
-      return c.json({ ok: false, error: "This match is finished. Start a rematch to play again." }, 400);
+    if (room.status !== "lobby") {
+      return c.json({ ok: false, error: "This match has already started." }, 409);
     }
 
     if (room.status === "lobby" && body.totalRounds != null) {
@@ -485,6 +483,7 @@ function createGameApp(getStorageSql?: () => any) {
       return c.json({ ok: false, error: "Only the host can start a rematch." }, 403);
     }
 
+    room.next_at = null;
     room.status = "lobby";
     room.round_number = 0;
     room.current_movie_index = 0;
@@ -503,6 +502,30 @@ function createGameApp(getStorageSql?: () => any) {
 
     return c.json({ ok: true, status: "lobby" });
   });
+
+  function revealRound(room: any, now: number) {
+    room.status = "revealed";
+    room.next_at = room.round_number < room.total_rounds ? now + 5000 : null;
+    saveRoom(room.code, room);
+  }
+
+  // The shared Durable Object advances once on the first poll after the reveal.
+  // No host tab or per-player timer is responsible for starting the next round.
+  function advanceIfReady(room: any, now: number) {
+    if (room.status !== "revealed" || room.round_number >= room.total_rounds) return;
+    if (room.next_at == null) return revealRound(room, now);
+    if (now < room.next_at) return;
+    const id = pickMovieId(room.category, room.movie_ids);
+    if (!id) return;
+    room.movie_ids.push(id);
+    room.current_movie_index = room.movie_ids.length - 1;
+    room.round_number++;
+    room.status = "playing";
+    room.round_started_at = now;
+    room.next_at = null;
+    room.winner_name = null;
+    saveRoom(room.code, room);
+  }
 
   // Get Room Live State
   app.get("/api/room/state", (c) => {
@@ -539,6 +562,7 @@ function createGameApp(getStorageSql?: () => any) {
     room.timer_duration = clampTimer(room.timer_duration, 30);
     room.current_movie_index = Math.max(0, Number(room.current_movie_index || 0));
 
+    advanceIfReady(room, Date.now());
     const movieIds: string[] = room.movie_ids;
     const currentMovieId = movieIds.length > 0
       ? movieIds[Math.min(room.current_movie_index, movieIds.length - 1)]
@@ -556,8 +580,7 @@ function createGameApp(getStorageSql?: () => any) {
     let status = room.status;
     if (status === "playing" && timeLeft === 0 && movie) {
       status = "revealed";
-      room.status = "revealed";
-      saveRoom(code, room);
+      revealRound(room, Date.now());
     }
 
     const matchComplete = status === "revealed" && room.round_number >= room.total_rounds;
@@ -576,6 +599,7 @@ function createGameApp(getStorageSql?: () => any) {
         totalRounds: room.total_rounds,
         roundNumber: room.round_number,
         matchComplete,
+        nextIn: room.next_at ? Math.max(0, Math.ceil((room.next_at - Date.now()) / 1000)) : null,
         status,
         timeLeft,
         winnerName: room.winner_name || null,
@@ -602,6 +626,7 @@ function createGameApp(getStorageSql?: () => any) {
       roomCode: string;
       playerId: string;
       playerName: string;
+      roundNumber?: number;
       guess: string;
     };
 
@@ -610,6 +635,13 @@ function createGameApp(getStorageSql?: () => any) {
 
     if (!room) return c.json({ ok: false, error: "Room not found" }, 404);
     if (room.status !== "playing") return c.json({ ok: true, correct: false, message: "Round is not active" });
+
+    if (body.roundNumber != null && body.roundNumber !== room.round_number)
+      return c.json({ ok: true, correct: false, message: "Round changed" });
+    if (Date.now() >= room.round_started_at + room.timer_duration * 1000) {
+      revealRound(room, Date.now());
+      return c.json({ ok: true, correct: false, message: "Time is up" });
+    }
 
     const movieIds: string[] = room.movie_ids || [];
     const currentMovieId = movieIds.length > 0
@@ -629,9 +661,8 @@ function createGameApp(getStorageSql?: () => any) {
       const timeLeft = Math.max(0, room.timer_duration - elapsed);
       const points = 100 + (timeLeft * 5);
 
-      room.status = "revealed";
       room.winner_name = body.playerName || "Player";
-      saveRoom(code, room);
+      revealRound(room, Date.now());
 
       if (getStorageSql) {
         try {
@@ -649,12 +680,12 @@ function createGameApp(getStorageSql?: () => any) {
     return c.json({ ok: true, correct: false, message: "Incorrect guess, try again!" });
   });
 
-  // Next round is started from /api/room/start so the host can pick settings again
+  // Legacy manual advance endpoint
   app.post("/api/room/next", async (c) => {
     return c.json({
       ok: false,
-      needsSetup: true,
-      error: "Choose a category and timer, then start the next round."
+      needsSetup: false,
+      error: "Rounds advance automatically."
     }, 400);
   });
 
@@ -742,7 +773,8 @@ export class App extends DurableObject {
       `);
       for (const statement of [
         `ALTER TABLE rooms ADD COLUMN total_rounds INTEGER DEFAULT 5`,
-        `ALTER TABLE rooms ADD COLUMN round_number INTEGER DEFAULT 0`
+        `ALTER TABLE rooms ADD COLUMN round_number INTEGER DEFAULT 0`,
+        `ALTER TABLE rooms ADD COLUMN next_at INTEGER`
       ]) {
         try {
           this.ctx.storage.sql.exec(statement);

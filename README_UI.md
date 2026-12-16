@@ -19,7 +19,7 @@ Open the URL Wrangler prints (normally http://localhost:8787). Alternatively, do
 - `public/css/style.css`: new color tokens, responsive layout, game-specific colors, CSS cinema and puzzle art, subtle entrance and hover animations, focus indicators and reduced-motion support.
 - `public/js/components/Navbar.jsx`: removed the leftover unconditional score badge from the legacy component. The live application is the integrated JSX in `public/index.html`; it does not import the older JSX modules.
 
-The original API, movie database, scoring rules, countdowns, room flows, audio engine, and Cloudflare configuration were retained. The default is dark mode; either theme stays selected across page loads. The interface uses the existing Plus Jakarta Sans font with standard sans-serif fallbacks.
+Online matches now use all categories. Choose 3, 5, 8 or 10 rounds and press Start game once. CineHint runs for 30 seconds and VowelVanish for 20. The first room poll after a five-second reveal advances the shared match. Update both public/index.html and src/index.ts together. The default is dark mode; either theme stays selected across page loads. The interface uses the existing Plus Jakarta Sans font with standard sans-serif fallbacks.
 
 ## QA follow-up
 
@@ -34,7 +34,7 @@ The original API, movie database, scoring rules, countdowns, room flows, audio e
 - Checked the actual Plus Jakarta Sans font and fallback font, both themes, and layout widths 1440px, 768px, 390px, and 320px.
 - Ran the full local Wrangler Cloudflare Worker and Durable Object backend. Tested homepage and preview, theme persistence, CineHint solo start/incorrect guess/hint/correct guess/saved score, CineHint party reveal, VowelVanish couch reveal, and both games' multiplayer room creation, invite-link join from a separate browser session, round start, wrong and correct guesses, and result display.
 - All final browser checks passed with no JavaScript page errors or horizontal page overflow. CDN scripts and fonts were served from downloaded copies for reliable test execution.
-- The backend, movie data and audio source are byte-for-byte unchanged. Deployment and production multiplayer have not been tested.
+- The movie data and audio source are byte-for-byte unchanged. Deployment and production multiplayer have not been tested.
 - The Windows launcher was reviewed but not executed on Windows in this Linux workspace.
 
 No node_modules, local database state, Git history or OS metadata are included in the archive.

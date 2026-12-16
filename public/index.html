@@ -645,6 +645,7 @@
       // An invite code is not a membership until the join request succeeds.
       const [roomCode, setRoomCode] = React.useState(saved.roomCode || '');
       const [joinCodeInput, setJoinCodeInput] = React.useState(saved.joinCodeInput || initialRoomCode || '');
+      const lastRound = React.useRef(0);
       const [roomState, setRoomState] = React.useState(null);
       const [copiedCode, setCopiedCode] = React.useState(false);
       const [copiedLink, setCopiedLink] = React.useState(false);
@@ -678,6 +679,11 @@
               .then(r => r.json())
               .then(data => {
                 if (data.ok) {
+                  if (lastRound.current !== data.room.roundNumber) {
+                    lastRound.current = data.room.roundNumber;
+                    setUserGuess('');
+                    setHintLevel(1); setOnlineFeedback(null);
+                  }
                   setRoomState(data);
                   setTimeLeft(data.room.timeLeft);
                   if (data.room.totalRounds) setTotalRounds(data.room.totalRounds);
@@ -708,7 +714,7 @@
               .catch(err => console.warn('Room state poll err:', err));
           };
           fetchState();
-          timer = setInterval(fetchState, 1500);
+          timer = setInterval(fetchState, 1000);
         }
         return () => clearInterval(timer);
       }, [playMode, roomCode]);
@@ -824,8 +830,8 @@
             body: JSON.stringify({
               roomCode,
               playerId,
-              category: selectedCategory,
-              timerDuration,
+              category: "ALL",
+              timerDuration: 30,
               totalRounds
             })
           });
@@ -835,7 +841,7 @@
             setHintLevel(1);
             setGameResult(null);
             setOnlineFeedback(null);
-            setGameState('playing');
+            // Wait for the shared room state before rendering the first puzzle.
             if (window.soundEngine) window.soundEngine.playTick();
           } else {
             alert(data.error || "Unable to start round.");
@@ -905,6 +911,7 @@
               roomCode,
               playerId,
               playerName: playerName.trim() || 'Player',
+              roundNumber: roomState?.room?.roundNumber,
               guess: userGuess.trim()
             })
           });
@@ -1203,7 +1210,7 @@
                       </div>
 
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Name in. Room open. You pick how many rounds, then the category and clock, right before each one starts.
+                        Pick the number of rounds in the lobby. Once you start, the rounds run automatically.
                       </p>
 
                       <button
@@ -1338,54 +1345,12 @@
 
               {isHost ? (
                 <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider mb-2">
-                      Round 1 category. Choose the chaos.
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {["ALL", "Sci-Fi", "Classics"].map((cat) => (
-                        <button
-                          type="button"
-                          key={cat}
-                          onClick={() => setSelectedCategory(cat)}
-                          className={`py-2 px-2 rounded-xl border text-xs font-bold transition-all ${
-                            selectedCategory === cat
-                              ? 'bg-amber-500 text-slate-950 border-amber-400'
-                              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-amber-400/50'
-                          }`}
-                        >
-                          {cat}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider mb-2">
-                      How long do they get?
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {[15, 30, 45].map((seconds) => (
-                        <button
-                          type="button"
-                          key={seconds}
-                          onClick={() => setTimerDuration(seconds)}
-                          className={`py-2 px-2 rounded-xl border text-xs font-bold transition-all ${
-                            timerDuration === seconds
-                              ? 'bg-amber-500 text-slate-950 border-amber-400'
-                              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-amber-400/50'
-                          }`}
-                        >
-                          ⏱️ {seconds}s
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                   <button
                     type="button"
                     onClick={handleStartOnlineGame}
                     className="btn-shine w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-black text-base shadow-xl shadow-amber-500/25 hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95"
                   >
-                    Fire round 1 of {totalRounds}
+                    Start game
                   </button>
                 </div>
               ) : (
@@ -1504,62 +1469,8 @@
                           <p className="text-center text-xs text-slate-500 dark:text-slate-400">That's the match. Eyes on the host for a rematch.</p>
                         )}
                       </div>
-                    ) : isHost ? (
-                      <div className="space-y-4">
-                        <div>
-                          <label className="block text-xs font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider mb-2">
-                            Next round's category
-                          </label>
-                          <div className="grid grid-cols-3 gap-2">
-                            {["ALL", "Sci-Fi", "Classics"].map((cat) => (
-                              <button
-                                type="button"
-                                key={cat}
-                                onClick={() => setSelectedCategory(cat)}
-                                className={`py-2 px-2 rounded-xl border text-xs font-bold transition-all ${
-                                  selectedCategory === cat
-                                    ? 'bg-amber-500 text-slate-950 border-amber-400'
-                                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10'
-                                }`}
-                              >
-                                {cat}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                        <div>
-                          <label className="block text-xs font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider mb-2">
-                            How long do they get?
-                          </label>
-                          <div className="grid grid-cols-3 gap-2">
-                            {[15, 30, 45].map((seconds) => (
-                              <button
-                                type="button"
-                                key={seconds}
-                                onClick={() => setTimerDuration(seconds)}
-                                className={`py-2 px-2 rounded-xl border text-xs font-bold transition-all ${
-                                  timerDuration === seconds
-                                    ? 'bg-amber-500 text-slate-950 border-amber-400'
-                                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10'
-                                }`}
-                              >
-                                ⏱️ {seconds}s
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={handleStartOnlineGame}
-                          className="btn-shine w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-sm shadow-lg transition hover:brightness-110 active:scale-95"
-                        >
-                          Fire round {(roomState.room.roundNumber || 1) + 1} of {roomState.room.totalRounds || totalRounds}
-                        </button>
-                      </div>
                     ) : (
-                      <p className="text-center text-sm text-slate-600 dark:text-slate-300">
-                        Host is loading round {(roomState.room.roundNumber || 1) + 1}. Get loud.
-                      </p>
+                    <p role="status" className="text-center text-sm font-bold">Next round in {roomState.room.nextIn ?? 5}s</p>
                     )
                   )}
                 </div>
@@ -1782,6 +1693,7 @@
       // An invite code is not a membership until the join request succeeds.
       const [roomCode, setRoomCode] = React.useState(saved.roomCode || '');
       const [joinCodeInput, setJoinCodeInput] = React.useState(saved.joinCodeInput || initialRoomCode || '');
+      const lastRound = React.useRef(0);
       const [roomState, setRoomState] = React.useState(null);
       const [copiedCode, setCopiedCode] = React.useState(false);
       const [copiedLink, setCopiedLink] = React.useState(false);
@@ -1830,6 +1742,11 @@
               .then(r => r.json())
               .then(data => {
                 if (data.ok) {
+                  if (lastRound.current !== data.room.roundNumber) {
+                    lastRound.current = data.room.roundNumber;
+                    setUserGuess('');
+                    setFeedbackMessage('');
+                  }
                   setRoomState(data);
                   setTimeLeft(data.room.timeLeft);
                   if (data.room.totalRounds) setTotalRounds(data.room.totalRounds);
@@ -1862,7 +1779,7 @@
               .catch(err => console.warn('Room poll error:', err));
           };
           fetchState();
-          pollInterval = setInterval(fetchState, 1500);
+          pollInterval = setInterval(fetchState, 1000);
         }
         return () => clearInterval(pollInterval);
       }, [playMode, roomCode]);
@@ -1958,8 +1875,8 @@
             body: JSON.stringify({
               roomCode,
               playerId,
-              category: selectedCategory,
-              timerDuration,
+              category: "ALL",
+              timerDuration: 20,
               totalRounds
             })
           });
@@ -1968,7 +1885,7 @@
             setUserGuess('');
             setResultStatus(null);
             setFeedbackMessage('');
-            setGameState('playing');
+            // Wait for the shared room state before rendering the first puzzle.
             if (window.soundEngine) window.soundEngine.playTick();
           } else {
             alert(data.error || "Unable to start game.");
@@ -2087,6 +2004,7 @@
               roomCode,
               playerId,
               playerName: playerName.trim() || 'Player',
+              roundNumber: roomState?.room?.roundNumber,
               guess: userGuess.trim()
             })
           });
@@ -2202,7 +2120,7 @@
                     }`}
                   >
                     <div className="text-base font-bold mb-1">🌐 Play Online</div>
-                    <div className="text-[11px] text-slate-700 dark:text-slate-300">Open a room, drop the code in the group chat, then set each round when you're ready.</div>
+                    <div className="text-[11px] text-slate-700 dark:text-slate-300">Open a room, drop the code in the group chat, then start when everyone’s ready.</div>
                   </button>
                 </div>
               </div>
@@ -2306,7 +2224,7 @@
                       </div>
 
                       <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                        Name in. Room open. You pick how many rounds, then the category and clock, right before each one starts.
+                        Pick the number of rounds in the lobby. Once you start, the rounds run automatically.
                       </p>
 
                       <button
@@ -2441,54 +2359,12 @@
 
               {isHost ? (
                 <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold text-cyan-800 dark:text-cyan-300 uppercase tracking-wider mb-2">
-                      Round 1 category. Choose the chaos.
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {["ALL", "Sci-Fi", "Classics"].map((cat) => (
-                        <button
-                          type="button"
-                          key={cat}
-                          onClick={() => setSelectedCategory(cat)}
-                          className={`py-2 px-2 rounded-xl border text-xs font-bold transition-all ${
-                            selectedCategory === cat
-                              ? 'bg-cyan-500 text-slate-950 border-cyan-300'
-                              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-cyan-400/40'
-                          }`}
-                        >
-                          {cat}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-cyan-800 dark:text-cyan-300 uppercase tracking-wider mb-2">
-                      How long do they get?
-                    </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {[10, 20, 30].map((sec) => (
-                        <button
-                          type="button"
-                          key={sec}
-                          onClick={() => setTimerDuration(sec)}
-                          className={`py-2 px-2 rounded-xl border text-xs font-bold transition-all ${
-                            timerDuration === sec
-                              ? 'bg-cyan-500 text-slate-950 border-cyan-300'
-                              : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:border-cyan-400/40'
-                          }`}
-                        >
-                          ⏱️ {sec}s
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                   <button
                     type="button"
                     onClick={handleStartOnlineGame}
                     className="btn-shine w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 via-sky-400 to-blue-500 text-slate-950 font-black text-base shadow-xl shadow-cyan-500/25 hover:brightness-110 hover:-translate-y-0.5 transition-all active:scale-95"
                   >
-                    Fire round 1 of {totalRounds}
+                    Start game
                   </button>
                 </div>
               ) : (
@@ -2620,63 +2496,7 @@
                   )}
 
                   {playMode === 'online' && roomState?.room && !roomState.room.matchComplete && (
-                    isHost ? (
-                      <div className="space-y-4 text-left">
-                        <div>
-                          <label className="block text-xs font-bold text-cyan-800 dark:text-cyan-300 uppercase tracking-wider mb-2">
-                            Next round's category
-                          </label>
-                          <div className="grid grid-cols-3 gap-2">
-                            {["ALL", "Sci-Fi", "Classics"].map((cat) => (
-                              <button
-                                type="button"
-                                key={cat}
-                                onClick={() => setSelectedCategory(cat)}
-                                className={`py-2 px-2 rounded-xl border text-xs font-bold transition-all ${
-                                  selectedCategory === cat
-                                    ? 'bg-cyan-500 text-slate-950 border-cyan-300'
-                                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10'
-                                }`}
-                              >
-                                {cat}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                        <div>
-                          <label className="block text-xs font-bold text-cyan-800 dark:text-cyan-300 uppercase tracking-wider mb-2">
-                            How long do they get?
-                          </label>
-                          <div className="grid grid-cols-3 gap-2">
-                            {[10, 20, 30].map((sec) => (
-                              <button
-                                type="button"
-                                key={sec}
-                                onClick={() => setTimerDuration(sec)}
-                                className={`py-2 px-2 rounded-xl border text-xs font-bold transition-all ${
-                                  timerDuration === sec
-                                    ? 'bg-cyan-500 text-slate-950 border-cyan-300'
-                                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10'
-                                }`}
-                              >
-                                ⏱️ {sec}s
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={handleStartOnlineGame}
-                          className="btn-shine w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 font-black text-sm shadow-lg transition hover:brightness-110 active:scale-95"
-                        >
-                          Fire round {(roomState.room.roundNumber || 1) + 1} of {roomState.room.totalRounds || totalRounds}
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="text-sm text-slate-700 dark:text-slate-300">
-                        Host is loading round {(roomState.room.roundNumber || 1) + 1}. Get loud.
-                      </p>
-                    )
+                    <p role="status" className="text-center text-sm font-bold">Next round in {roomState.room.nextIn ?? 5}s</p>
                   )}
                 </div>
               )}
